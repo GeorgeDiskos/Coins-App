@@ -1,0 +1,33 @@
+header{
+    display: flex;
+}
+
+.menu{
+    display:flex;
+    list-style: none;
+    justify-content: space-between;
+    flex:30%;
+}
+
+nav ul li{
+    margin:5px;
+}
+
+.logo{
+    flex:10%;
+}
+
+
+
+.menu{
+    flex:30%;
+}
+
+.loginbtn{
+    flex:20%;
+    
+}
+
+.registerbtn{
+    flex:20%;
+}
