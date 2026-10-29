@@ -1,44 +1,109 @@
 <?php
 
 $categories = [
-    '2euro'  => ['name' => '2 Euro',  'folder' => 'assets/images/2euroCollection/euro_coins_images'],
-    '1euro'  => ['name' => '1 Euro',  'folder' => null],
-    '50cent' => ['name' => '50 Cent', 'folder' => null],
-    '20cent' => ['name' => '20 Cent', 'folder' => null],
-    '10cent' => ['name' => '10 Cent', 'folder' => null],
-    '5cent'  => ['name' => '5 Cent',  'folder' => null],
-    '2cent'  => ['name' => '2 Cent',  'folder' => null],
-    '1cent'  => ['name' => '1 Cent',  'folder' => null],
+    '2euro'  => ['name' => '2 Euro',  'folder' => 'assets/images/2euroCollection/euro_coins_images', 'parser' => 'parseTwoEuro'],
+    '1euro'  => ['name' => '1 Euro',  'folder' => 'assets/images/1euroCollection/euro_coins_images', 'parser' => 'parseOneEuro'],
+    '50cent' => ['name' => '50 Cent', 'folder' => null, 'parser' => null],
+    '20cent' => ['name' => '20 Cent', 'folder' => null, 'parser' => null],
+    '10cent' => ['name' => '10 Cent', 'folder' => null, 'parser' => null],
+    '5cent'  => ['name' => '5 Cent',  'folder' => null, 'parser' => null],
+    '2cent'  => ['name' => '2 Cent',  'folder' => null, 'parser' => null],
+    '1cent'  => ['name' => '1 Cent',  'folder' => null, 'parser' => null],
 ];
 
-// Image file names use the German country names
-$countryNames = [
-    'Andorra'      => 'Andorra',
-    'Belgien'      => 'Belgium',
-    'Bulgarien'    => 'Bulgaria',
-    'Deutschland'  => 'Germany',
-    'Estland'      => 'Estonia',
-    'Finnland'     => 'Finland',
-    'Frankreich'   => 'France',
-    'Griechenland' => 'Greece',
-    'Irland'       => 'Ireland',
-    'Italien'      => 'Italy',
-    'Kroatien'     => 'Croatia',
-    'Lettland'     => 'Latvia',
-    'Litauen'      => 'Lithuania',
-    'Luxemburg'    => 'Luxembourg',
-    'Malta'        => 'Malta',
-    'Monaco'       => 'Monaco',
-    'Niederlande'  => 'Netherlands',
-    'Oesterreich'  => 'Austria',
-    'Portugal'     => 'Portugal',
-    'SanMarino'    => 'San Marino',
-    'Slowakei'     => 'Slovakia',
-    'Slowenien'    => 'Slovenia',
-    'Spanien'      => 'Spain',
-    'Vatikan'      => 'Vatican City',
-    'Zypern'       => 'Cyprus',
-];
+// Each parser turns an image file name into a coin, or null if the name is not recognised.
+// "order" decides the position of the coin inside its country.
+
+// 2 euro file names use the German country names
+// e.g. Griechenland2015.2.jpg, GriechenlandReg2002.jpg, BelgienReg.jpg
+function parseTwoEuro($file)
+{
+    $countryNames = [
+        'Andorra'      => 'Andorra',
+        'Belgien'      => 'Belgium',
+        'Bulgarien'    => 'Bulgaria',
+        'Deutschland'  => 'Germany',
+        'Estland'      => 'Estonia',
+        'Finnland'     => 'Finland',
+        'Frankreich'   => 'France',
+        'Griechenland' => 'Greece',
+        'Irland'       => 'Ireland',
+        'Italien'      => 'Italy',
+        'Kroatien'     => 'Croatia',
+        'Lettland'     => 'Latvia',
+        'Litauen'      => 'Lithuania',
+        'Luxemburg'    => 'Luxembourg',
+        'Malta'        => 'Malta',
+        'Monaco'       => 'Monaco',
+        'Niederlande'  => 'Netherlands',
+        'Oesterreich'  => 'Austria',
+        'Portugal'     => 'Portugal',
+        'SanMarino'    => 'San Marino',
+        'Slowakei'     => 'Slovakia',
+        'Slowenien'    => 'Slovenia',
+        'Spanien'      => 'Spain',
+        'Vatikan'      => 'Vatican City',
+        'Zypern'       => 'Cyprus',
+    ];
+
+    if (!preg_match('/^([A-Za-z]+?)(Reg)?(\d{4})?(?:\.(\d+))?\.jpg$/', $file, $m)) {
+        return null;
+    }
+
+    $regular = !empty($m[2]);
+    $year = isset($m[3]) && $m[3] !== '' ? (int)$m[3] : null;
+    $number = isset($m[4]) && $m[4] !== '' ? (int)$m[4] : 0;
+
+    if ($regular) {
+        $label = 'Regular';
+        $sub = $year ? 'since ' . $year : '';
+    } else {
+        $label = (string)$year;
+        $sub = $number ? 'Issue ' . $number : 'Commemorative';
+    }
+
+    // Regular coin first, then commemoratives by year
+    return [
+        'country'   => $countryNames[$m[1]] ?? $m[1],
+        'label'     => $label,
+        'sub'       => $sub,
+        'highlight' => $regular,
+        'order'     => [$regular ? 0 : 1, $year ?? 0, $number],
+    ];
+}
+
+// 1 euro file names use the English country names
+// e.g. Belgium_1euro_2011.jpg, Andorra_1euro.jpg, San_Marino_1euro_2017.jpg, Vatican_City_1euro_SedeVacante.jpg
+function parseOneEuro($file)
+{
+    if (!preg_match('/^([A-Za-z_]+?)_1euro(?:_(\d{4}|SedeVacante))?\.(jpg|gif|png)$/i', $file, $m)) {
+        return null;
+    }
+
+    $extra = $m[2] ?? '';
+    $sedeVacante = $extra === 'SedeVacante';
+    $year = ctype_digit($extra) ? (int)$extra : null;
+
+    if ($sedeVacante) {
+        $label = 'Sede Vacante';
+        $sub = 'Special issue';
+    } elseif ($year) {
+        $label = (string)$year;
+        $sub = 'National side';
+    } else {
+        $label = 'Regular';
+        $sub = 'National side';
+    }
+
+    // Designs by year, Sede Vacante last
+    return [
+        'country'   => str_replace('_', ' ', $m[1]),
+        'label'     => $label,
+        'sub'       => $sub,
+        'highlight' => false,
+        'order'     => [$sedeVacante ? 1 : 0, $year ?? 0],
+    ];
+}
 
 $type = $_GET['type'] ?? '';
 $category = $categories[$type] ?? null;
@@ -46,31 +111,22 @@ $category = $categories[$type] ?? null;
 $countries = [];
 
 if ($category && $category['folder']) {
-    foreach (glob(__DIR__ . '/' . $category['folder'] . '/*.jpg') as $path) {
-        $file = basename($path);
+    foreach (scandir(__DIR__ . '/' . $category['folder']) as $file) {
+        $coin = $category['parser']($file);
 
-        // e.g. Griechenland2015.2.jpg, GriechenlandReg2002.jpg, BelgienReg.jpg
-        if (!preg_match('/^([A-Za-z]+?)(Reg)?(\d{4})?(?:\.(\d+))?\.jpg$/', $file, $m)) {
+        if (!$coin) {
             continue;
         }
 
-        $key = $m[1];
-        $name = $countryNames[$key] ?? $key;
-
-        $countries[$name][] = [
-            'src'     => $category['folder'] . '/' . rawurlencode($file),
-            'regular' => !empty($m[2]),
-            'year'    => isset($m[3]) && $m[3] !== '' ? (int)$m[3] : null,
-            'number'  => isset($m[4]) && $m[4] !== '' ? (int)$m[4] : 0,
-        ];
+        $coin['src'] = $category['folder'] . '/' . rawurlencode($file);
+        $countries[$coin['country']][] = $coin;
     }
 
     ksort($countries);
 
-    // Regular coin first, then commemoratives by year
     foreach ($countries as &$coins) {
         usort($coins, function ($a, $b) {
-            return [$b['regular'], $a['year'], $a['number']] <=> [$a['regular'], $b['year'], $b['number']];
+            return $a['order'] <=> $b['order'];
         });
     }
     unset($coins);
@@ -146,20 +202,15 @@ $pageTitle = $category ? $category['name'] . ' Coins' : 'Coins';
                 <section class="countrySection" id="<?= e(countryId($name)) ?>">
                     <h2 class="countryTitle">
                         <?= e($name) ?>
-                        <span class="countryCount"><?= count($coins) ?> coins</span>
+                        <span class="countryCount"><?= count($coins) ?> <?= count($coins) === 1 ? 'coin' : 'coins' ?></span>
                     </h2>
 
                     <div class="coinList">
                         <?php foreach ($coins as $coin): ?>
-                            <div class="coinItem<?= $coin['regular'] ? ' regular' : '' ?>">
-                                <img src="<?= e($coin['src']) ?>" alt="<?= e($name . ' ' . ($coin['regular'] ? 'regular coin' : $coin['year'])) ?>" loading="lazy">
-                                <?php if ($coin['regular']): ?>
-                                    <span class="coinLabel">Regular</span>
-                                    <span class="coinYear"><?= $coin['year'] ? 'since ' . e($coin['year']) : '&nbsp;' ?></span>
-                                <?php else: ?>
-                                    <span class="coinLabel"><?= e($coin['year']) ?></span>
-                                    <span class="coinYear"><?= $coin['number'] ? 'Issue ' . e($coin['number']) : 'Commemorative' ?></span>
-                                <?php endif; ?>
+                            <div class="coinItem<?= $coin['highlight'] ? ' regular' : '' ?>">
+                                <img src="<?= e($coin['src']) ?>" alt="<?= e($name . ' ' . $coin['label']) ?>" loading="lazy">
+                                <span class="coinLabel"><?= e($coin['label']) ?></span>
+                                <span class="coinYear"><?= $coin['sub'] !== '' ? e($coin['sub']) : '&nbsp;' ?></span>
                             </div>
                         <?php endforeach; ?>
                     </div>

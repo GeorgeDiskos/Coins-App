@@ -1,7 +1,7 @@
 <?php
 
 $host = 'localhost';
-$db   = 'coins app';
+$db   = 'coins_app';
 $user = 'root';
 $pass = '';
 $charset = 'utf8mb4';
