@@ -1,0 +1,115 @@
+.backLink{
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #c0392b;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.backLink:hover{
+    text-decoration: underline;
+}
+
+.emptyMessage{
+    text-align: center;
+    color: #777;
+}
+
+.countryNav{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 40px;
+}
+
+.countryNav a{
+    padding: 6px 14px;
+    border-radius: 20px;
+    background-color: white;
+    border: 1px solid #e0e0e0;
+    color: #333;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.countryNav a:hover{
+    background-color: #c0392b;
+    border-color: #c0392b;
+    color: white;
+}
+
+.countrySection{
+    margin-bottom: 48px;
+    /* keep the title visible below the sticky header */
+    scroll-margin-top: 90px;
+}
+
+.countryTitle{
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0 0 18px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #c0392b;
+    color: #333;
+}
+
+.countryCount{
+    font-size: 14px;
+    font-weight: 400;
+    color: #888;
+}
+
+.coinList{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 18px;
+}
+
+.coinItem{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 10px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.coinItem:hover{
+    transform: translateY(-3px);
+    box-shadow: 0 6px 14px rgba(192, 57, 43, 0.2);
+}
+
+.coinItem.regular{
+    border: 2px solid #c0392b;
+}
+
+.coinItem img{
+    width: 100%;
+    max-width: 120px;
+    aspect-ratio: 1;
+    object-fit: contain;
+    margin-bottom: 10px;
+}
+
+.coinLabel{
+    font-weight: 600;
+    font-size: 16px;
+    color: #c0392b;
+}
+
+.coinYear{
+    font-size: 13px;
+    color: #888;
+}
+
+@media (max-width: 600px){
+    .coinList{
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 12px;
+    }
+}
