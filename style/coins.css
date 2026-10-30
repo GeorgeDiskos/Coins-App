@@ -72,12 +72,6 @@
     border-radius: 50%;
 }
 
-.categoryNav .coinPlaceholder{
-    flex-shrink: 0;
-    width: 26px;
-    font-size: 9px;
-}
-
 .countryNav a{
     justify-content: space-between;
 }

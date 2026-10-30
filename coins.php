@@ -2,14 +2,14 @@
 
 // "image" is the picture of the category (in assets/images/mainMenu) used on the home page and in the sidebar
 $categories = [
-    '2euro'  => ['name' => '2 Euro',  'short' => '2€',  'image' => '2euro_common_new.jpg',  'folder' => 'assets/images/2euroCollection/euro_coins_images', 'parser' => 'parseTwoEuro'],
-    '1euro'  => ['name' => '1 Euro',  'short' => '1€',  'image' => '1euro_common_new.jpg',  'folder' => 'assets/images/1euroCollection/euro_coins_images', 'parser' => 'parseOneEuro'],
-    '50cent' => ['name' => '50 Cent', 'short' => '50c', 'image' => '50cent_common_new.jpg', 'folder' => null, 'parser' => null],
-    '20cent' => ['name' => '20 Cent', 'short' => '20c', 'image' => '20cent_common_new.jpg', 'folder' => null, 'parser' => null],
-    '10cent' => ['name' => '10 Cent', 'short' => '10c', 'image' => '10cent_common_new.png', 'folder' => null, 'parser' => null],
-    '5cent'  => ['name' => '5 Cent',  'short' => '5c',  'image' => '5cent_common.jpg',      'folder' => null, 'parser' => null],
-    '2cent'  => ['name' => '2 Cent',  'short' => '2c',  'image' => null,                    'folder' => null, 'parser' => null],
-    '1cent'  => ['name' => '1 Cent',  'short' => '1c',  'image' => null,                    'folder' => null, 'parser' => null],
+    '2euro'  => ['name' => '2 Euro',  'image' => '2euro_common_new.jpg',  'folder' => 'assets/images/2euroCollection/euro_coins_images', 'parser' => 'parseTwoEuro'],
+    '1euro'  => ['name' => '1 Euro',  'image' => '1euro_common_new.jpg',  'folder' => 'assets/images/1euroCollection/euro_coins_images', 'parser' => 'parseOneEuro'],
+    '50cent' => ['name' => '50 Cent', 'image' => '50cent_common_new.jpg', 'folder' => null, 'parser' => null],
+    '20cent' => ['name' => '20 Cent', 'image' => '20cent_common_new.jpg', 'folder' => null, 'parser' => null],
+    '10cent' => ['name' => '10 Cent', 'image' => '10cent_common_new.png', 'folder' => null, 'parser' => null],
+    '5cent'  => ['name' => '5 Cent',  'image' => '5cent_common.jpg',      'folder' => null, 'parser' => null],
+    '2cent'  => ['name' => '2 Cent',  'image' => '2cent_common.jpg',       'folder' => null, 'parser' => null],
+    '1cent'  => ['name' => '1 Cent',  'image' => '1cent_common.jpg',       'folder' => null, 'parser' => null],
 ];
 
 // Each parser turns an image file name into a coin, or null if the name is not recognised.
@@ -194,11 +194,7 @@ $pageTitle = $category ? $category['name'] . ' Coins' : 'Coins';
             <nav class="categoryNav">
                 <?php foreach ($categories as $key => $cat): ?>
                     <a href="coins.php?type=<?= e($key) ?>" class="<?= $key === $type ? 'active' : '' ?>">
-                        <?php if ($cat['image']): ?>
-                            <img src="assets/images/mainMenu/<?= e($cat['image']) ?>" alt="">
-                        <?php else: ?>
-                            <span class="coinPlaceholder"><?= e($cat['short']) ?></span>
-                        <?php endif; ?>
+                        <img src="assets/images/mainMenu/<?= e($cat['image']) ?>" alt="">
                         <?= e($cat['name']) ?>
                     </a>
                 <?php endforeach; ?>
