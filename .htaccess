@@ -1,0 +1,5 @@
+# The pages used to be .html files and are .php now (they need the login check).
+# Old addresses (bookmarks, browser history on the phone) are sent to the new ones.
+RewriteEngine On
+RewriteCond %{REQUEST_URI} ^(.*/)(index|identify|login)\.html$
+RewriteRule ^ %1%2.php [R=301,L]

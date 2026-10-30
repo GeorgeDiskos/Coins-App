@@ -1,0 +1,100 @@
+/* Login page: a card in the middle of a red background. The brandMark comes from header.css */
+.loginPage{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+    background: linear-gradient(135deg, #a93226, #e74c3c);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.loginBox{
+    width: 100%;
+    max-width: 360px;
+    padding: 32px 28px;
+    background-color: white;
+    border-radius: 18px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+    box-sizing: border-box;
+}
+
+.loginBrand{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.loginBrandName{
+    font-size: 22px;
+    font-weight: 700;
+    color: #c0392b;
+}
+
+.loginBox h1{
+    margin: 0 0 20px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    color: #555;
+}
+
+.loginError{
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background-color: #fbeae8;
+    color: #c0392b;
+    font-size: 14px;
+}
+
+.loginBox form{
+    display: flex;
+    flex-direction: column;
+}
+
+.loginBox label{
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #555;
+}
+
+.loginBox input{
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font: inherit;
+    /* 16px: smaller text makes phones zoom in when the field is tapped */
+    font-size: 16px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.loginBox input:focus{
+    outline: none;
+    border-color: #c0392b;
+    box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.15);
+}
+
+.loginBox button{
+    margin-top: 6px;
+    padding: 13px;
+    border: none;
+    border-radius: 24px;
+    background-color: #c0392b;
+    color: white;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.loginBox button:hover{
+    background-color: #a93226;
+}

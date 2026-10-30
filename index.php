@@ -1,46 +1,27 @@
+<?php
+
+/**
+ * Home page: the coin categories.
+ */
+
+require __DIR__ . '/backend/lib/catalog.php';
+require __DIR__ . '/backend/lib/view.php';
+require __DIR__ . '/backend/lib/auth.php';
+require __DIR__ . '/combonets/header.php';
+
+requireLoginPage();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style/header.css">
-    <link rel="stylesheet" href="style/main.css">
+    <link rel="stylesheet" href="<?= asset('style/header.css') ?>">
+    <link rel="stylesheet" href="<?= asset('style/main.css') ?>">
     <title>Coin Vault</title>
 </head>
 <body>
-    <header class="siteHeader">
-        <div class="headerInner">
-            <a class="brand" href="index.html">
-                <span class="brandMark" aria-hidden="true">&euro;</span>
-                <span class="brandName">Coin Vault</span>
-            </a>
-
-            <!-- Phone only: camera shortcut and menu button -->
-            <a class="identifyQuick" href="identify.html" aria-label="Identify coin">
-                <span class="navCameraIcon" aria-hidden="true"></span>
-            </a>
-            <button type="button" class="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
-                <span></span><span></span><span></span>
-            </button>
-
-            <nav class="mainNav" id="mainNav">
-                <ul class="navLinks">
-                    <li><a href="index.html" class="active" aria-current="page">Home</a></li>
-                    <li><a href="my-collection.php">My Collection</a></li>
-                    <li><a href="coins.php?type=2euro">Global Coins</a></li>
-                </ul>
-
-                <div class="navActions">
-                    <a class="navButton identify" href="identify.html">
-                        <span class="navCameraIcon" aria-hidden="true"></span>
-                        Identify Coin
-                    </a>
-                    <a class="navButton ghost" href="#">Log In</a>
-                    <a class="navButton solid" href="#">Register</a>
-                </div>
-            </nav>
-        </div>
-    </header>
+    <?php renderHeader('home'); ?>
 
     <main>
         <h1 class="sectionTitle">Choose a coin category</h1>
@@ -79,6 +60,6 @@
             </a>
         </div>
     </main>
-    <script src="js/header.js"></script>
+    <script src="<?= asset('js/header.js') ?>"></script>
 </body>
 </html>

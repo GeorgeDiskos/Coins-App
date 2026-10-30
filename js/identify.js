@@ -259,6 +259,11 @@
             throw new Error('No connection to the server');
         }
 
+        // Session ended: the login page opens; this promise never ends, so nothing else runs
+        if (redirectIfLoggedOut(response)) {
+            return new Promise(function () {});
+        }
+
         const data = await response.json().catch(function () {
             return null;
         });

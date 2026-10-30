@@ -162,6 +162,11 @@
 
             const response = await fetch(API_URL, { method: 'POST', body: form });
 
+            // Session ended: the login page opens
+            if (redirectIfLoggedOut(response)) {
+                return;
+            }
+
             // 409 = it was already in the collection (e.g. added from the phone): same result
             if (!response.ok && response.status !== 409) {
                 throw new Error('HTTP ' + response.status);
@@ -188,6 +193,11 @@
             const response = await fetch(API_URL + '?catalog_id=' + encodeURIComponent(card.dataset.catalogId), {
                 method: 'DELETE'
             });
+
+            // Session ended: the login page opens
+            if (redirectIfLoggedOut(response)) {
+                return;
+            }
 
             // 404 = it was not in the collection anymore: same result
             if (!response.ok && response.status !== 404) {

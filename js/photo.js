@@ -1,5 +1,5 @@
 /**
- * Shared by the pages that upload photos (identify.html, coin.php).
+ * Shared by the pages that upload photos (identify.php, coin.php).
  * Contains resizePhoto() and choosePhoto().
  *
  * Shrinks a photo so its longest side is at most maxSize pixels and returns it as a JPEG Blob.

@@ -38,3 +38,20 @@
         }
     });
 })();
+
+/**
+ * Shared by the pages that call the API (header.js is on every page):
+ * when the answer is 401 the session has ended, so the login page is opened,
+ * and after logging in the browser comes back to this page.
+ *
+ * @return true when the user is being sent to the login page (stop what you were doing)
+ */
+function redirectIfLoggedOut(response) {
+    if (response.status !== 401) {
+        return false;
+    }
+
+    const page = location.pathname.split('/').pop() + location.search;
+    location.href = 'login.php?next=' + encodeURIComponent(page);
+    return true;
+}

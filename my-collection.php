@@ -8,7 +8,10 @@
 
 require __DIR__ . '/backend/lib/catalog.php';
 require __DIR__ . '/backend/lib/view.php';
+require __DIR__ . '/backend/lib/auth.php';
 require __DIR__ . '/combonets/header.php';
+
+requireLoginPage();
 
 $groups = [];          // category key => list of coins
 $databaseError = false;
@@ -100,7 +103,7 @@ foreach ($groups as $coins) {
             <div class="emptyCollection" id="emptyCollection" <?= $totalCoins ? 'hidden' : '' ?>>
                 <p>Your collection is empty.</p>
                 <p>
-                    <a class="navButton identify" href="identify.html">Identify a coin</a>
+                    <a class="navButton identify" href="identify.php">Identify a coin</a>
                     or add coins from <a href="coins.php?type=2euro">Global Coins</a>.
                 </p>
             </div>

@@ -30,6 +30,11 @@
                 method: 'DELETE'
             });
 
+            // Session ended: the login page opens
+            if (redirectIfLoggedOut(response)) {
+                return;
+            }
+
             // 404 = it was not in the collection anymore: same result
             if (!response.ok && response.status !== 404) {
                 throw new Error('HTTP ' + response.status);

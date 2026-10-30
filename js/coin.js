@@ -104,6 +104,11 @@
             throw new Error('No connection to the server');
         }
 
+        // Session ended: the login page opens; this promise never ends, so nothing else runs
+        if (redirectIfLoggedOut(response)) {
+            return new Promise(function () {});
+        }
+
         if (response.ok || (acceptedStatuses || []).includes(response.status)) {
             return;
         }

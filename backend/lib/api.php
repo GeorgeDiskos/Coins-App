@@ -2,7 +2,14 @@
 
 /**
  * Helpers shared by the JSON API endpoints in backend/api/.
+ *
+ * Including this file is enough to protect an endpoint: it answers 401 to anyone
+ * who is not logged in, before the endpoint runs.
  */
+
+require_once __DIR__ . '/auth.php';
+
+requireLoginApi();
 
 /**
  * Sends a JSON response and stops the script.

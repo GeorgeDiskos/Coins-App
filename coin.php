@@ -9,7 +9,10 @@
 
 require __DIR__ . '/backend/lib/catalog.php';
 require __DIR__ . '/backend/lib/view.php';
+require __DIR__ . '/backend/lib/auth.php';
 require __DIR__ . '/combonets/header.php';
+
+requireLoginPage();
 
 $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 $coin = null;

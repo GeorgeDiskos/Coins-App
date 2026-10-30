@@ -275,3 +275,42 @@
         display: none;
     }
 }
+
+/* ---------- Logged-in user and Log Out ---------- */
+
+.logoutForm{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+}
+
+.navUser{
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* The Log Out button is a <button>: remove the browser's own look */
+.logoutForm .navButton{
+    background-color: transparent;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+@media (max-width: 900px){
+    .logoutForm{
+        flex: 1;
+        justify-content: space-between;
+    }
+
+    .logoutForm .navButton{
+        flex: 0 0 auto;
+    }
+}
