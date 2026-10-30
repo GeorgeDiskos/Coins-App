@@ -1,13 +1,97 @@
-.backLink{
-    display: inline-block;
-    margin-bottom: 20px;
-    color: #c0392b;
-    text-decoration: none;
-    font-weight: 500;
+/* Height of the sticky header, used to place the sidebar right below it */
+:root{
+    --header-height: 70px;
 }
 
-.backLink:hover{
-    text-decoration: underline;
+.pageLayout{
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 30px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px 20px;
+    align-items: start;
+}
+
+.pageLayout main{
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.sidebar{
+    position: sticky;
+    top: calc(var(--header-height) + 20px);
+    max-height: calc(100vh - var(--header-height) - 40px);
+    overflow-y: auto;
+    padding: 16px;
+    background-color: white;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.sidebarTitle{
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #888;
+}
+
+.categoryNav,
+.countryNav{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.categoryNav{
+    margin-bottom: 22px;
+}
+
+.categoryNav a,
+.countryNav a{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    color: #333;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.categoryNav a img{
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+}
+
+.countryNav a{
+    justify-content: space-between;
+}
+
+.countryNav a span{
+    font-size: 12px;
+    color: #aaa;
+}
+
+.categoryNav a:hover,
+.countryNav a:hover{
+    background-color: #fbeae8;
+}
+
+.categoryNav a.active,
+.countryNav a.active{
+    background-color: #c0392b;
+    color: white;
+}
+
+.countryNav a.active span{
+    color: rgba(255, 255, 255, 0.8);
 }
 
 .emptyMessage{
@@ -15,35 +99,10 @@
     color: #777;
 }
 
-.countryNav{
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin-bottom: 40px;
-}
-
-.countryNav a{
-    padding: 6px 14px;
-    border-radius: 20px;
-    background-color: white;
-    border: 1px solid #e0e0e0;
-    color: #333;
-    text-decoration: none;
-    font-size: 14px;
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.countryNav a:hover{
-    background-color: #c0392b;
-    border-color: #c0392b;
-    color: white;
-}
-
 .countrySection{
     margin-bottom: 48px;
     /* keep the title visible below the sticky header */
-    scroll-margin-top: 90px;
+    scroll-margin-top: calc(var(--header-height) + 20px);
 }
 
 .countryTitle{
@@ -105,6 +164,42 @@
 .coinYear{
     font-size: 13px;
     color: #888;
+}
+
+/* On small screens the sidebar becomes a horizontal bar under the header */
+@media (max-width: 800px){
+    .pageLayout{
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 16px;
+    }
+
+    .sidebar{
+        top: var(--header-height);
+        z-index: 50;
+        max-height: none;
+        overflow: visible;
+        padding: 10px;
+    }
+
+    .sidebarTitle{
+        display: none;
+    }
+
+    .categoryNav,
+    .countryNav{
+        flex-direction: row;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .categoryNav{
+        margin-bottom: 6px;
+    }
+
+    .countryNav a span{
+        display: none;
+    }
 }
 
 @media (max-width: 600px){

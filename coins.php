@@ -137,6 +137,12 @@ function e($value)
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
+// Adds the file's modification time to the URL so the browser never uses an old cached version
+function asset($path)
+{
+    return e($path . '?v=' . filemtime(__DIR__ . '/' . $path));
+}
+
 function countryId($name)
 {
     return 'country-' . strtolower(str_replace(' ', '-', $name));
@@ -149,9 +155,9 @@ $pageTitle = $category ? $category['name'] . ' Coins' : 'Coins';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style/header.css">
-    <link rel="stylesheet" href="style/main.css">
-    <link rel="stylesheet" href="style/coins.css">
+    <link rel="stylesheet" href="<?= asset('style/header.css') ?>">
+    <link rel="stylesheet" href="<?= asset('style/main.css') ?>">
+    <link rel="stylesheet" href="<?= asset('style/coins.css') ?>">
     <title><?= e($pageTitle) ?> - Coin Vault</title>
 </head>
 <body>
@@ -181,42 +187,62 @@ $pageTitle = $category ? $category['name'] . ' Coins' : 'Coins';
         </div>
     </header>
 
-    <main>
-        <a class="backLink" href="index.html">&larr; All categories</a>
-
-        <?php if (!$category): ?>
-            <h1 class="sectionTitle">Category not found</h1>
-        <?php elseif (empty($countries)): ?>
-            <h1 class="sectionTitle"><?= e($category['name']) ?> Coins</h1>
-            <p class="emptyMessage">No coins have been added to this category yet.</p>
-        <?php else: ?>
-            <h1 class="sectionTitle"><?= e($category['name']) ?> Coins</h1>
-
-            <nav class="countryNav">
-                <?php foreach ($countries as $name => $coins): ?>
-                    <a href="#<?= e(countryId($name)) ?>"><?= e($name) ?></a>
+    <div class="pageLayout">
+        <aside class="sidebar">
+            <h3 class="sidebarTitle">Categories</h3>
+            <nav class="categoryNav">
+                <?php foreach ($categories as $key => $cat): ?>
+                    <a href="coins.php?type=<?= e($key) ?>" class="<?= $key === $type ? 'active' : '' ?>">
+                        <img src="assets/images/mainMenu/<?= e($key) ?>.png" alt="">
+                        <?= e($cat['name']) ?>
+                    </a>
                 <?php endforeach; ?>
             </nav>
 
-            <?php foreach ($countries as $name => $coins): ?>
-                <section class="countrySection" id="<?= e(countryId($name)) ?>">
-                    <h2 class="countryTitle">
-                        <?= e($name) ?>
-                        <span class="countryCount"><?= count($coins) ?> <?= count($coins) === 1 ? 'coin' : 'coins' ?></span>
-                    </h2>
+            <?php if (!empty($countries)): ?>
+                <h3 class="sidebarTitle">Countries</h3>
+                <nav class="countryNav">
+                    <?php foreach ($countries as $name => $coins): ?>
+                        <a href="#<?= e(countryId($name)) ?>">
+                            <?= e($name) ?>
+                            <span><?= count($coins) ?></span>
+                        </a>
+                    <?php endforeach; ?>
+                </nav>
+            <?php endif; ?>
+        </aside>
 
-                    <div class="coinList">
-                        <?php foreach ($coins as $coin): ?>
-                            <div class="coinItem<?= $coin['highlight'] ? ' regular' : '' ?>">
-                                <img src="<?= e($coin['src']) ?>" alt="<?= e($name . ' ' . $coin['label']) ?>" loading="lazy">
-                                <span class="coinLabel"><?= e($coin['label']) ?></span>
-                                <span class="coinYear"><?= $coin['sub'] !== '' ? e($coin['sub']) : '&nbsp;' ?></span>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                </section>
-            <?php endforeach; ?>
-        <?php endif; ?>
-    </main>
+        <main>
+            <?php if (!$category): ?>
+                <h1 class="sectionTitle">Category not found</h1>
+            <?php elseif (empty($countries)): ?>
+                <h1 class="sectionTitle"><?= e($category['name']) ?> Coins</h1>
+                <p class="emptyMessage">No coins have been added to this category yet.</p>
+            <?php else: ?>
+                <h1 class="sectionTitle"><?= e($category['name']) ?> Coins</h1>
+
+                <?php foreach ($countries as $name => $coins): ?>
+                    <section class="countrySection" id="<?= e(countryId($name)) ?>">
+                        <h2 class="countryTitle">
+                            <?= e($name) ?>
+                            <span class="countryCount"><?= count($coins) ?> <?= count($coins) === 1 ? 'coin' : 'coins' ?></span>
+                        </h2>
+
+                        <div class="coinList">
+                            <?php foreach ($coins as $coin): ?>
+                                <div class="coinItem<?= $coin['highlight'] ? ' regular' : '' ?>">
+                                    <img src="<?= e($coin['src']) ?>" alt="<?= e($name . ' ' . $coin['label']) ?>" loading="lazy">
+                                    <span class="coinLabel"><?= e($coin['label']) ?></span>
+                                    <span class="coinYear"><?= $coin['sub'] !== '' ? e($coin['sub']) : '&nbsp;' ?></span>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </section>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </main>
+    </div>
+
+    <script src="<?= asset('js/coins.js') ?>"></script>
 </body>
 </html>
