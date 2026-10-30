@@ -46,10 +46,27 @@ main{
     width: 100%;
     max-width: 140px;
     aspect-ratio: 1;
-    object-fit: contain;
+    object-fit: cover;
+    /* round crop hides the white photo background */
+    border-radius: 50%;
 }
 
-.coinCard span{
+/* Shown when a category has no picture yet */
+.coinPlaceholder{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 140px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #e8b88a, #b87333);
+    color: white;
+    font-weight: 700;
+    font-size: 32px;
+}
+
+.coinCard span:not(.coinPlaceholder){
     font-size: 18px;
     font-weight: 600;
     color: #c0392b;

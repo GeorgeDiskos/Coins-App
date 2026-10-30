@@ -67,7 +67,15 @@
 .categoryNav a img{
     width: 26px;
     height: 26px;
-    object-fit: contain;
+    object-fit: cover;
+    /* round crop hides the white photo background */
+    border-radius: 50%;
+}
+
+.categoryNav .coinPlaceholder{
+    flex-shrink: 0;
+    width: 26px;
+    font-size: 9px;
 }
 
 .countryNav a{
