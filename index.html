@@ -8,29 +8,37 @@
     <title>Coin Vault</title>
 </head>
 <body>
-    <header>
-        <div class="logo">
-            <img src="" alt="Coin Vault logo">
-        </div>
+    <header class="siteHeader">
+        <div class="headerInner">
+            <a class="brand" href="index.html">
+                <span class="brandMark" aria-hidden="true">&euro;</span>
+                <span class="brandName">Coin Vault</span>
+            </a>
 
-        <div class="title">
-            <h2>Coin Vault</h2>
-        </div>
+            <!-- Phone only: camera shortcut and menu button -->
+            <a class="identifyQuick" href="identify.html" aria-label="Identify coin">
+                <span class="navCameraIcon" aria-hidden="true"></span>
+            </a>
+            <button type="button" class="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
+                <span></span><span></span><span></span>
+            </button>
 
-        <nav>
-            <ul class="menu">
-                <li class="menuItem"><a href="#">Home Page</a></li>
-                <li class="menuItem"><a href="#">My Collection</a></li>
-                <li class="menuItem"><a href="#">Global Coins</a></li>
-            </ul>
-        </nav>
+            <nav class="mainNav" id="mainNav">
+                <ul class="navLinks">
+                    <li><a href="index.html" class="active" aria-current="page">Home</a></li>
+                    <li><a href="my-collection.php">My Collection</a></li>
+                    <li><a href="coins.php?type=2euro">Global Coins</a></li>
+                </ul>
 
-        <div class="loginbtn">
-            <a href="#">Log In</a>
-        </div>
-
-        <div class="registerbtn">
-            <a href="#">Register</a>
+                <div class="navActions">
+                    <a class="navButton identify" href="identify.html">
+                        <span class="navCameraIcon" aria-hidden="true"></span>
+                        Identify Coin
+                    </a>
+                    <a class="navButton ghost" href="#">Log In</a>
+                    <a class="navButton solid" href="#">Register</a>
+                </div>
+            </nav>
         </div>
     </header>
 
@@ -71,5 +79,6 @@
             </a>
         </div>
     </main>
+    <script src="js/header.js"></script>
 </body>
 </html>

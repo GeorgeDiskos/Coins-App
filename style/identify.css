@@ -1,0 +1,290 @@
+.identifyPage{
+    max-width: 760px;
+    text-align: center;
+}
+
+.hint{
+    color: #666;
+    margin: -10px 0 28px;
+    line-height: 1.5;
+}
+
+/* Big round camera button */
+.cameraButton{
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 170px;
+    height: 170px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #c0392b, #e74c3c);
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(192, 57, 43, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    user-select: none;
+}
+
+.cameraButton:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(192, 57, 43, 0.4);
+}
+
+.cameraButton:active{
+    transform: scale(0.97);
+}
+
+/* Simple camera drawn with CSS */
+.cameraIcon{
+    position: relative;
+    width: 48px;
+    height: 34px;
+    border: 3px solid white;
+    border-radius: 8px;
+}
+
+.cameraIcon::before{
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    border: 3px solid white;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.cameraIcon::after{
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: 10px;
+    width: 14px;
+    height: 6px;
+    background-color: white;
+    border-radius: 3px 3px 0 0;
+}
+
+.preview{
+    margin: 28px auto 0;
+}
+
+.preview img{
+    max-width: 260px;
+    max-height: 260px;
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.status{
+    margin: 22px auto 0;
+    color: #555;
+}
+
+.status.error{
+    color: #c0392b;
+    font-weight: 500;
+}
+
+/* Spinning circle before the text while waiting */
+.status.loading::before{
+    content: "";
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: 10px;
+    vertical-align: -3px;
+    border: 3px solid #f2c4bf;
+    border-top-color: #c0392b;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin{
+    to{
+        transform: rotate(360deg);
+    }
+}
+
+.result{
+    margin-top: 28px;
+}
+
+.resultMessage{
+    padding: 12px 16px;
+    border-radius: 10px;
+    background-color: #eef6ee;
+    color: #2e6b34;
+    line-height: 1.5;
+}
+
+.resultMessage.warning{
+    background-color: #fdf3e2;
+    color: #8a5a00;
+}
+
+.resultMessage a{
+    color: inherit;
+    font-weight: 600;
+}
+
+.candidates{
+    margin: 20px 0;
+    text-align: left;
+}
+
+.candidateTitle{
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: #555;
+}
+
+.candidateList{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.candidates details{
+    margin-top: 10px;
+}
+
+.candidates summary{
+    margin-bottom: 14px;
+    color: #c0392b;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.candidate{
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 8px;
+    background-color: white;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    font: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.candidate:hover{
+    transform: translateY(-2px);
+}
+
+.candidate.selected{
+    border-color: #c0392b;
+    box-shadow: 0 4px 14px rgba(192, 57, 43, 0.25);
+}
+
+.candidate.owned{
+    opacity: 0.6;
+}
+
+.candidate img{
+    width: 100%;
+    max-width: 100px;
+    aspect-ratio: 1;
+    object-fit: contain;
+    margin-bottom: 6px;
+}
+
+.candidateValue{
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #888;
+}
+
+.candidateLabel{
+    font-weight: 600;
+    color: #c0392b;
+}
+
+.candidateConfidence{
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    background-color: #c0392b;
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.candidateSub{
+    font-size: 12px;
+    color: #888;
+}
+
+.primaryButton{
+    padding: 12px 28px;
+    border: none;
+    border-radius: 24px;
+    background-color: #c0392b;
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.primaryButton:hover:not(:disabled){
+    background-color: #a93226;
+}
+
+.primaryButton:disabled{
+    background-color: #ccc;
+    cursor: default;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 600px){
+    .hint{
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    .cameraButton{
+        width: 140px;
+        height: 140px;
+        font-size: 15px;
+    }
+
+    .preview img{
+        max-width: 200px;
+        max-height: 200px;
+    }
+
+    .candidateList{
+        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        gap: 8px;
+    }
+
+    .candidate{
+        padding: 10px 4px;
+    }
+
+    .candidate img{
+        max-width: 76px;
+    }
+
+    .primaryButton{
+        width: 100%;
+    }
+}

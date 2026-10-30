@@ -1,0 +1,6 @@
+# Uploaded photos are only served as files: scripts in this folder never run
+<FilesMatch "\.(php|phtml|phar|pl|py|cgi|sh)$">
+    Require all denied
+</FilesMatch>
+
+Options -Indexes

@@ -1,0 +1,106 @@
+/* Totals at the top: three tiles */
+.summary{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 36px;
+}
+
+.summary[hidden]{
+    display: none;
+}
+
+.summaryItem{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 10px;
+    background-color: white;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.summaryValue{
+    font-size: 30px;
+    font-weight: 700;
+    color: #c0392b;
+}
+
+.summaryLabel{
+    font-size: 13px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.valueSection{
+    margin-bottom: 44px;
+}
+
+.coinCountry{
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #888;
+}
+
+.emptyCollection{
+    padding: 40px 20px;
+    text-align: center;
+    background-color: white;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    color: #555;
+    line-height: 2;
+}
+
+.emptyCollection a:not(.navButton){
+    color: #c0392b;
+    font-weight: 600;
+}
+
+
+/* Every card of the collection opens its coin page */
+.collectionPage .coinLink{
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.collectionPage .coinLink:hover .coinLabel{
+    text-decoration: underline;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 600px){
+    .summary{
+        gap: 8px;
+        margin-bottom: 24px;
+    }
+
+    .summaryValue{
+        font-size: 22px;
+    }
+
+    .summaryItem{
+        padding: 12px 6px;
+        border-radius: 10px;
+    }
+
+    .summaryLabel{
+        font-size: 11px;
+        letter-spacing: 0.5px;
+    }
+
+    .valueSection{
+        margin-bottom: 28px;
+    }
+
+    .coinCountry{
+        font-size: 10px;
+    }
+
+    .emptyCollection{
+        padding: 24px 14px;
+    }
+}

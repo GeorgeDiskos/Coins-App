@@ -1,0 +1,6 @@
+# Secrets (API keys) - never commit
+backend/config/secrets.php
+
+# Photos uploaded by the user (the folder's .htaccess is kept)
+uploads/*
+!uploads/.htaccess

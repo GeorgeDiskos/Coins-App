@@ -69,3 +69,32 @@ main{
         gap: 16px;
     }
 }
+
+/* ---------- Phones ---------- */
+@media (max-width: 600px){
+    main{
+        padding: 20px 12px 32px;
+    }
+
+    .sectionTitle{
+        margin-bottom: 18px;
+        font-size: 24px;
+    }
+
+    .coinGrid{
+        gap: 12px;
+    }
+
+    .coinCard{
+        gap: 8px;
+        padding: 14px 8px;
+    }
+
+    .coinCard img{
+        max-width: 110px;
+    }
+
+    .coinCard span{
+        font-size: 16px;
+    }
+}

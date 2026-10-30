@@ -1,0 +1,107 @@
+/**
+ * Pop-up "new photo or from the gallery?" made by choosePhoto() in js/photo.js.
+ * The navCameraIcon comes from header.css.
+ */
+
+.photoDialog{
+    width: min(360px, calc(100% - 32px));
+    padding: 24px 20px 16px;
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.photoDialog::backdrop{
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.photoDialog h2{
+    margin: 0 0 6px;
+    font-size: 20px;
+    color: #333;
+}
+
+.photoDialog p{
+    margin: 0 0 18px;
+    color: #777;
+    font-size: 14px;
+}
+
+.dialogOption{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 14px;
+    border: 1px solid #27ae60;
+    border-radius: 12px;
+    color: #27ae60;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dialogOption:hover{
+    background-color: #27ae60;
+    color: white;
+}
+
+/* Picture icon drawn with CSS: a frame with a "mountain" */
+.galleryIcon{
+    position: relative;
+    width: 16px;
+    height: 12px;
+    border: 2px solid currentColor;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.galleryIcon::after{
+    content: "";
+    position: absolute;
+    left: 1px;
+    bottom: -5px;
+    width: 9px;
+    height: 9px;
+    background-color: currentColor;
+    transform: rotate(45deg);
+}
+
+.dialogCancel{
+    width: 100%;
+    margin-top: 4px;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: none;
+    color: #888;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dialogCancel:hover{
+    background-color: #f2f2f2;
+}
+
+/* Keyboard focus in the colours of the page instead of the browser's black outline */
+.dialogOption:focus-visible,
+.dialogCancel:focus-visible{
+    outline: 2px solid #27ae60;
+    outline-offset: 2px;
+}
+
+/* Phones: the pop-up comes up from the bottom of the screen, like Android menus */
+@media (max-width: 600px){
+    .photoDialog{
+        width: 100%;
+        max-width: none;
+        margin: auto 0 0;
+        border-radius: 18px 18px 0 0;
+        padding-bottom: 20px;
+        box-sizing: border-box;
+    }
+}

@@ -1,7 +1,68 @@
-/* Height of the sticky header, used to place the sidebar right below it */
+/* Height of the category bar; --header-height comes from header.css.
+   Both are used to place the sticky elements below them */
 :root{
-    --header-height: 70px;
+    --category-bar-height: 60px;
+    --sticky-offset: calc(var(--header-height) + var(--category-bar-height));
 }
+
+/* ---------- Coin value filter (horizontal bar) ---------- */
+
+.categoryBar{
+    position: sticky;
+    top: var(--header-height);
+    z-index: 90;
+    height: var(--category-bar-height);
+    display: flex;
+    align-items: center;
+    background-color: white;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.categoryNav{
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+.categoryNav a{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px 6px 6px;
+    border: 1px solid #e0e0e0;
+    border-radius: 22px;
+    color: #333;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.categoryNav a img{
+    width: 28px;
+    height: 28px;
+    object-fit: cover;
+    /* round crop hides the white photo background */
+    border-radius: 50%;
+}
+
+.categoryNav a:hover{
+    background-color: #fbeae8;
+    border-color: #f2c4bf;
+}
+
+.categoryNav a.active{
+    background-color: #c0392b;
+    border-color: #c0392b;
+    color: white;
+}
+
+/* ---------- Page layout: countries on the left, coins on the right ---------- */
 
 .pageLayout{
     display: grid;
@@ -22,8 +83,8 @@
 
 .sidebar{
     position: sticky;
-    top: calc(var(--header-height) + 20px);
-    max-height: calc(100vh - var(--header-height) - 40px);
+    top: calc(var(--sticky-offset) + 20px);
+    max-height: calc(100vh - var(--sticky-offset) - 40px);
     overflow-y: auto;
     padding: 16px;
     background-color: white;
@@ -40,18 +101,12 @@
     color: #888;
 }
 
-.categoryNav,
 .countryNav{
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
 
-.categoryNav{
-    margin-bottom: 22px;
-}
-
-.categoryNav a,
 .countryNav a{
     display: flex;
     align-items: center;
@@ -64,14 +119,6 @@
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.categoryNav a img{
-    width: 26px;
-    height: 26px;
-    object-fit: cover;
-    /* round crop hides the white photo background */
-    border-radius: 50%;
-}
-
 .countryNav a{
     justify-content: space-between;
 }
@@ -81,12 +128,10 @@
     color: #aaa;
 }
 
-.categoryNav a:hover,
 .countryNav a:hover{
     background-color: #fbeae8;
 }
 
-.categoryNav a.active,
 .countryNav a.active{
     background-color: #c0392b;
     color: white;
@@ -104,7 +149,7 @@
 .countrySection{
     margin-bottom: 48px;
     /* keep the title visible below the sticky header */
-    scroll-margin-top: calc(var(--header-height) + 20px);
+    scroll-margin-top: calc(var(--sticky-offset) + 20px);
 }
 
 .countryTitle{
@@ -171,13 +216,14 @@
 /* On small screens the sidebar becomes a horizontal bar under the header */
 @media (max-width: 800px){
     .pageLayout{
-        grid-template-columns: 1fr;
-        gap: 20px;
-        padding: 16px;
+        /* minmax(0, 1fr): the column may get narrower than its content, so nothing overflows */
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        padding: 12px 12px 24px;
     }
 
     .sidebar{
-        top: var(--header-height);
+        top: var(--sticky-offset);
         z-index: 50;
         max-height: none;
         overflow: visible;
@@ -188,15 +234,15 @@
         display: none;
     }
 
-    .categoryNav,
     .countryNav{
         flex-direction: row;
         overflow-x: auto;
         white-space: nowrap;
     }
 
-    .categoryNav{
-        margin-bottom: 6px;
+    /* the country bar sits right below the category bar, so scrolling must clear both */
+    .countrySection{
+        scroll-margin-top: calc(var(--sticky-offset) + 70px);
     }
 
     .countryNav a span{
@@ -204,9 +250,183 @@
     }
 }
 
+
+/* Coins in my collection: light green card with a tick (and my own photo when I took one) */
+.coinItem{
+    position: relative;
+    /* every card has a border, so a card does not change size when it turns green */
+    border: 2px solid transparent;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.4s ease, border-color 0.4s ease;
+}
+
+/* .coinItem.owned.regular too: green wins over the red border of the regular coin */
+.coinItem.owned,
+.coinItem.owned.regular{
+    background-color: #e3f6e7;
+    border-color: #27ae60;
+    box-shadow: 0 2px 6px rgba(39, 174, 96, 0.2);
+}
+
+/* Image and labels of a card: a link to the coin page, active only for coins I own */
+.coinLink{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    color: inherit;
+    text-decoration: none;
+    pointer-events: none;
+}
+
+.coinItem.owned .coinLink{
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.coinItem.owned .coinLink:hover .coinLabel{
+    text-decoration: underline;
+}
+
+.ownedBadge{
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #27ae60;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.addButton{
+    margin-top: 10px;
+    padding: 5px 14px;
+    border: 1px solid #27ae60;
+    border-radius: 16px;
+    background-color: white;
+    color: #27ae60;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.addButton:hover:not(:disabled){
+    background-color: #27ae60;
+    color: white;
+}
+
+.addButton:disabled{
+    opacity: 0.6;
+    cursor: default;
+}
+
+.removeButton{
+    margin-top: 10px;
+    padding: 5px 14px;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    background-color: transparent;
+    color: #999;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.removeButton:hover:not(:disabled){
+    border-color: #c0392b;
+    color: #c0392b;
+}
+
+.removeButton:disabled{
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* ---------- Phones: smaller bars and cards, three coins per row ---------- */
 @media (max-width: 600px){
+    :root{
+        --category-bar-height: 52px;
+    }
+
+    .categoryNav{
+        gap: 6px;
+        padding: 0 12px;
+    }
+
+    .categoryNav a{
+        gap: 6px;
+        padding: 4px 10px 4px 4px;
+        font-size: 13px;
+    }
+
+    .categoryNav a img{
+        width: 24px;
+        height: 24px;
+    }
+
+    .sidebar{
+        padding: 6px;
+        border-radius: 10px;
+    }
+
+    .countryNav a{
+        padding: 6px 10px;
+        font-size: 13px;
+    }
+
+    .countrySection{
+        margin-bottom: 32px;
+    }
+
+    .countryTitle{
+        margin-bottom: 12px;
+        font-size: 20px;
+    }
+
     .coinList{
-        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-        gap: 12px;
+        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        gap: 8px;
+    }
+
+    .coinItem{
+        padding: 10px 4px;
+        border-radius: 10px;
+    }
+
+    .coinItem img{
+        max-width: 84px;
+        margin-bottom: 6px;
+    }
+
+    .coinLabel{
+        font-size: 14px;
+    }
+
+    .coinYear{
+        font-size: 11px;
+        text-align: center;
+    }
+
+    .ownedBadge{
+        top: 4px;
+        right: 4px;
+        width: 20px;
+        height: 20px;
+        font-size: 12px;
+    }
+
+    .addButton,
+    .removeButton{
+        margin-top: 6px;
+        padding: 4px 10px;
+        font-size: 12px;
     }
 }

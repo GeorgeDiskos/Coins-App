@@ -1,0 +1,241 @@
+.coinPage{
+    max-width: 900px;
+}
+
+.coinPageBack{
+    margin: 0 0 18px;
+    font-size: 14px;
+}
+
+.coinPageBack a{
+    color: #c0392b;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.coinPageBack a:hover{
+    text-decoration: underline;
+}
+
+.coinPageBack .separator{
+    margin: 0 8px;
+    color: #ccc;
+}
+
+.coinTitle{
+    margin: 0 0 8px;
+    color: #333;
+    font-size: 28px;
+}
+
+.ownedStatus{
+    display: inline-block;
+    margin: 0 0 28px;
+    padding: 5px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ownedStatus.yes{
+    background-color: #e3f6e7;
+    color: #1e8449;
+}
+
+.ownedStatus.no{
+    background-color: #eee;
+    color: #777;
+}
+
+/* Catalog image and my photo side by side (one under the other on phones) */
+.coinImages{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+}
+
+.coinImage{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    padding: 24px;
+    background-color: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.coinImage.mine{
+    border: 2px solid #27ae60;
+}
+
+.coinImage img{
+    width: 100%;
+    max-width: 280px;
+    aspect-ratio: 1;
+    object-fit: contain;
+}
+
+/* My photos are usually not square: a round crop makes them look like the catalog image */
+.coinImage.mine img{
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.coinImage figcaption{
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #888;
+}
+
+.photoActions{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.pageButton{
+    display: inline-block;
+    padding: 9px 20px;
+    border: 1px solid #27ae60;
+    border-radius: 20px;
+    background-color: white;
+    color: #27ae60;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.pageButton:hover{
+    background-color: #27ae60;
+    color: white;
+}
+
+.pageButton.primary{
+    background-color: #27ae60;
+    color: white;
+}
+
+.pageButton.primary:hover{
+    background-color: #1e8449;
+}
+
+.pageButton.danger{
+    border-color: #c0392b;
+    color: #c0392b;
+}
+
+.pageButton.danger:hover{
+    background-color: #c0392b;
+    color: white;
+}
+
+.pageButton:disabled{
+    opacity: 0.6;
+    cursor: default;
+}
+
+.pageStatus{
+    margin: 20px 0 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background-color: #eef3f8;
+    color: #444;
+}
+
+.pageStatus.error{
+    background-color: #fbeae8;
+    color: #c0392b;
+}
+
+.coinDetails{
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 10px 24px;
+    margin: 28px 0;
+    padding: 20px 24px;
+    background-color: white;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.coinDetails dt{
+    color: #888;
+    font-weight: 600;
+}
+
+.coinDetails dd{
+    margin: 0;
+    color: #333;
+}
+
+.pageActions{
+    text-align: center;
+}
+
+/* ---------- Phones: catalog image and my photo side by side, to compare them ---------- */
+@media (max-width: 600px){
+    .coinTitle{
+        font-size: 22px;
+    }
+
+    .ownedStatus{
+        margin-bottom: 18px;
+        font-size: 13px;
+    }
+
+    .coinImages{
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    /* Coin not in my collection: only the catalog image, using the whole width */
+    .coinImage:only-child{
+        grid-column: 1 / -1;
+    }
+
+    .coinImage:only-child img{
+        max-width: 220px;
+    }
+
+    .coinImage{
+        padding: 12px 8px;
+        border-radius: 12px;
+    }
+
+    .coinImage figcaption{
+        margin-top: 8px;
+        font-size: 11px;
+        letter-spacing: 0.5px;
+    }
+
+    .photoActions{
+        margin-top: 10px;
+    }
+
+    .photoActions .pageButton{
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+
+    .coinDetails{
+        gap: 8px 16px;
+        margin: 18px 0;
+        padding: 14px 16px;
+        font-size: 14px;
+    }
+
+    .pageActions .pageButton{
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px;
+        text-align: center;
+    }
+}

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style/header.css">
+    <link rel="stylesheet" href="style/main.css">
+    <link rel="stylesheet" href="style/identify.css">
+    <link rel="stylesheet" href="style/photo-dialog.css">
+    <title>Identify Coin - Coin Vault</title>
+</head>
+<body>
+    <header class="siteHeader">
+        <div class="headerInner">
+            <a class="brand" href="index.html">
+                <span class="brandMark" aria-hidden="true">&euro;</span>
+                <span class="brandName">Coin Vault</span>
+            </a>
+
+            <!-- Phone only: camera shortcut and menu button -->
+            <a class="identifyQuick" href="identify.html" aria-label="Identify coin">
+                <span class="navCameraIcon" aria-hidden="true"></span>
+            </a>
+            <button type="button" class="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
+                <span></span><span></span><span></span>
+            </button>
+
+            <nav class="mainNav" id="mainNav">
+                <ul class="navLinks">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="my-collection.php">My Collection</a></li>
+                    <li><a href="coins.php?type=2euro">Global Coins</a></li>
+                </ul>
+
+                <div class="navActions">
+                    <a class="navButton identify active" href="identify.html" aria-current="page">
+                        <span class="navCameraIcon" aria-hidden="true"></span>
+                        Identify Coin
+                    </a>
+                    <a class="navButton ghost" href="#">Log In</a>
+                    <a class="navButton solid" href="#">Register</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="identifyPage">
+        <h1 class="sectionTitle">Identify a coin</h1>
+        <p class="hint">Photograph the <strong>national side</strong> of the coin (the side with the country design), close up and on a plain background.</p>
+
+        <!-- Opens the pop-up "new photo or from the gallery?" (choosePhoto in js/photo.js) -->
+        <button type="button" class="cameraButton" id="cameraButton">
+            <span class="cameraIcon" aria-hidden="true"></span>
+            <span id="cameraButtonText">Take photo</span>
+        </button>
+
+        <div class="preview" id="preview" hidden>
+            <img id="previewImage" alt="Your photo">
+        </div>
+
+        <div class="status" id="status" hidden></div>
+
+        <section class="result" id="result" hidden>
+            <p class="resultMessage" id="resultMessage"></p>
+            <div class="candidates" id="candidateGrid"></div>
+
+            <div class="actions">
+                <button type="button" class="primaryButton" id="addButton" disabled>Add to my collection</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/photo.js"></script>
+    <script src="js/identify.js"></script>
+    <script src="js/header.js"></script>
+</body>
+</html>

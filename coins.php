@@ -1,152 +1,38 @@
 <?php
 
-// "image" is the picture of the category (in assets/images/mainMenu) used on the home page and in the sidebar
-$categories = [
-    '2euro'  => ['name' => '2 Euro',  'image' => '2euro_common_new.jpg',  'folder' => 'assets/images/2euroCollection/euro_coins_images', 'parser' => 'parseTwoEuro'],
-    '1euro'  => ['name' => '1 Euro',  'image' => '1euro_common_new.jpg',  'folder' => 'assets/images/1euroCollection/euro_coins_images', 'parser' => 'parseOneEuro'],
-    '50cent' => ['name' => '50 Cent', 'image' => '50cent_common_new.jpg', 'folder' => null, 'parser' => null],
-    '20cent' => ['name' => '20 Cent', 'image' => '20cent_common_new.jpg', 'folder' => null, 'parser' => null],
-    '10cent' => ['name' => '10 Cent', 'image' => '10cent_common_new.png', 'folder' => null, 'parser' => null],
-    '5cent'  => ['name' => '5 Cent',  'image' => '5cent_common.jpg',      'folder' => null, 'parser' => null],
-    '2cent'  => ['name' => '2 Cent',  'image' => '2cent_common.jpg',       'folder' => null, 'parser' => null],
-    '1cent'  => ['name' => '1 Cent',  'image' => '1cent_common.jpg',       'folder' => null, 'parser' => null],
-];
+require __DIR__ . '/backend/lib/catalog.php';
+require __DIR__ . '/backend/lib/view.php';
+require __DIR__ . '/combonets/header.php';
 
-// Each parser turns an image file name into a coin, or null if the name is not recognised.
-// "order" decides the position of the coin inside its country.
-
-// 2 euro file names use the German country names
-// e.g. Griechenland2015.2.jpg, GriechenlandReg2002.jpg, BelgienReg.jpg
-function parseTwoEuro($file)
-{
-    $countryNames = [
-        'Andorra'      => 'Andorra',
-        'Belgien'      => 'Belgium',
-        'Bulgarien'    => 'Bulgaria',
-        'Deutschland'  => 'Germany',
-        'Estland'      => 'Estonia',
-        'Finnland'     => 'Finland',
-        'Frankreich'   => 'France',
-        'Griechenland' => 'Greece',
-        'Irland'       => 'Ireland',
-        'Italien'      => 'Italy',
-        'Kroatien'     => 'Croatia',
-        'Lettland'     => 'Latvia',
-        'Litauen'      => 'Lithuania',
-        'Luxemburg'    => 'Luxembourg',
-        'Malta'        => 'Malta',
-        'Monaco'       => 'Monaco',
-        'Niederlande'  => 'Netherlands',
-        'Oesterreich'  => 'Austria',
-        'Portugal'     => 'Portugal',
-        'SanMarino'    => 'San Marino',
-        'Slowakei'     => 'Slovakia',
-        'Slowenien'    => 'Slovenia',
-        'Spanien'      => 'Spain',
-        'Vatikan'      => 'Vatican City',
-        'Zypern'       => 'Cyprus',
-    ];
-
-    if (!preg_match('/^([A-Za-z]+?)(Reg)?(\d{4})?(?:\.(\d+))?\.jpg$/', $file, $m)) {
-        return null;
-    }
-
-    $regular = !empty($m[2]);
-    $year = isset($m[3]) && $m[3] !== '' ? (int)$m[3] : null;
-    $number = isset($m[4]) && $m[4] !== '' ? (int)$m[4] : 0;
-
-    if ($regular) {
-        $label = 'Regular';
-        $sub = $year ? 'since ' . $year : '';
-    } else {
-        $label = (string)$year;
-        $sub = $number ? 'Issue ' . $number : 'Commemorative';
-    }
-
-    // Regular coin first, then commemoratives by year
-    return [
-        'country'   => $countryNames[$m[1]] ?? $m[1],
-        'label'     => $label,
-        'sub'       => $sub,
-        'highlight' => $regular,
-        'order'     => [$regular ? 0 : 1, $year ?? 0, $number],
-    ];
-}
-
-// 1 euro file names use the English country names
-// e.g. Belgium_1euro_2011.jpg, Andorra_1euro.jpg, San_Marino_1euro_2017.jpg, Vatican_City_1euro_SedeVacante.jpg
-function parseOneEuro($file)
-{
-    if (!preg_match('/^([A-Za-z_]+?)_1euro(?:_(\d{4}|SedeVacante))?\.(jpg|gif|png)$/i', $file, $m)) {
-        return null;
-    }
-
-    $extra = $m[2] ?? '';
-    $sedeVacante = $extra === 'SedeVacante';
-    $year = ctype_digit($extra) ? (int)$extra : null;
-
-    if ($sedeVacante) {
-        $label = 'Sede Vacante';
-        $sub = 'Special issue';
-    } elseif ($year) {
-        $label = (string)$year;
-        $sub = 'National side';
-    } else {
-        $label = 'Regular';
-        $sub = 'National side';
-    }
-
-    // Designs by year, Sede Vacante last
-    return [
-        'country'   => str_replace('_', ' ', $m[1]),
-        'label'     => $label,
-        'sub'       => $sub,
-        'highlight' => false,
-        'order'     => [$sedeVacante ? 1 : 0, $year ?? 0],
-    ];
-}
-
+$categories = CATEGORIES;
 $type = $_GET['type'] ?? '';
 $category = $categories[$type] ?? null;
+$countries = loadCategoryCoins($type);
+$catalogState = $category ? loadCatalogState($type) : [];
 
-$countries = [];
+/**
+ * For every catalog coin of the category: its id and whether it is in my collection.
+ * Keyed by the catalog image path. (My own photos are shown on the coin page, coin.php.)
+ * Returns an empty list when the database is not available, so the catalog still works
+ * (only the "Add" buttons and the owned marks are missing).
+ */
+function loadCatalogState($type)
+{
+    try {
+        require __DIR__ . '/backend/db/config.php';
 
-if ($category && $category['folder']) {
-    foreach (scandir(__DIR__ . '/' . $category['folder']) as $file) {
-        $coin = $category['parser']($file);
+        $query = $pdo->prepare(
+            'SELECT cc.image_path, cc.id, c.id IS NOT NULL AS owned
+             FROM catalog_coins cc
+             LEFT JOIN coins c ON c.catalog_id = cc.id
+             WHERE cc.image_path LIKE ?'
+        );
+        $query->execute([COINS_DIR . '/' . $type . '/%']);
 
-        if (!$coin) {
-            continue;
-        }
-
-        $coin['src'] = $category['folder'] . '/' . rawurlencode($file);
-        $countries[$coin['country']][] = $coin;
+        return $query->fetchAll(PDO::FETCH_UNIQUE);
+    } catch (PDOException $e) {
+        return [];
     }
-
-    ksort($countries);
-
-    foreach ($countries as &$coins) {
-        usort($coins, function ($a, $b) {
-            return $a['order'] <=> $b['order'];
-        });
-    }
-    unset($coins);
-}
-
-function e($value)
-{
-    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
-}
-
-// Adds the file's modification time to the URL so the browser never uses an old cached version
-function asset($path)
-{
-    return e($path . '?v=' . filemtime(__DIR__ . '/' . $path));
-}
-
-function countryId($name)
-{
-    return 'country-' . strtolower(str_replace(' ', '-', $name));
 }
 
 $pageTitle = $category ? $category['name'] . ' Coins' : 'Coins';
@@ -162,44 +48,22 @@ $pageTitle = $category ? $category['name'] . ' Coins' : 'Coins';
     <title><?= e($pageTitle) ?> - Coin Vault</title>
 </head>
 <body>
-    <header>
-        <div class="logo">
-            <img src="" alt="Coin Vault logo">
-        </div>
+    <?php renderHeader('coins'); ?>
 
-        <div class="title">
-            <h2>Coin Vault</h2>
-        </div>
-
-        <nav>
-            <ul class="menu">
-                <li class="menuItem"><a href="index.html">Home Page</a></li>
-                <li class="menuItem"><a href="#">My Collection</a></li>
-                <li class="menuItem"><a href="#">Global Coins</a></li>
-            </ul>
+    <!-- Coin value filter: horizontal bar that stays right below the header -->
+    <div class="categoryBar">
+        <nav class="categoryNav">
+            <?php foreach ($categories as $key => $cat): ?>
+                <a href="coins.php?type=<?= e($key) ?>" class="<?= $key === $type ? 'active' : '' ?>">
+                    <img src="assets/images/mainMenu/<?= e($cat['image']) ?>" alt="">
+                    <?= e($cat['name']) ?>
+                </a>
+            <?php endforeach; ?>
         </nav>
-
-        <div class="loginbtn">
-            <a href="#">Log In</a>
-        </div>
-
-        <div class="registerbtn">
-            <a href="#">Register</a>
-        </div>
-    </header>
+    </div>
 
     <div class="pageLayout">
         <aside class="sidebar">
-            <h3 class="sidebarTitle">Categories</h3>
-            <nav class="categoryNav">
-                <?php foreach ($categories as $key => $cat): ?>
-                    <a href="coins.php?type=<?= e($key) ?>" class="<?= $key === $type ? 'active' : '' ?>">
-                        <img src="assets/images/mainMenu/<?= e($cat['image']) ?>" alt="">
-                        <?= e($cat['name']) ?>
-                    </a>
-                <?php endforeach; ?>
-            </nav>
-
             <?php if (!empty($countries)): ?>
                 <h3 class="sidebarTitle">Countries</h3>
                 <nav class="countryNav">
@@ -231,10 +95,26 @@ $pageTitle = $category ? $category['name'] . ' Coins' : 'Coins';
 
                         <div class="coinList">
                             <?php foreach ($coins as $coin): ?>
-                                <div class="coinItem<?= $coin['highlight'] ? ' regular' : '' ?>">
-                                    <img src="<?= e($coin['src']) ?>" alt="<?= e($name . ' ' . $coin['label']) ?>" loading="lazy">
-                                    <span class="coinLabel"><?= e($coin['label']) ?></span>
-                                    <span class="coinYear"><?= $coin['sub'] !== '' ? e($coin['sub']) : '&nbsp;' ?></span>
+                                <?php
+                                $state = $catalogState[$coin['path']] ?? null;
+                                $owned = $state && $state['owned'];
+                                ?>
+                                <div class="coinItem<?= $coin['highlight'] ? ' regular' : '' ?><?= $owned ? ' owned' : '' ?>"
+                                    <?php if ($state): ?>data-catalog-id="<?= (int)$state['id'] ?>"<?php endif; ?>>
+                                    <?php if ($owned): ?>
+                                        <span class="ownedBadge" title="In my collection">&#10003;</span>
+                                    <?php endif; ?>
+                                    <?php // the link to the coin page only works for coins I own (see .coinLink in coins.css) ?>
+                                    <a class="coinLink" <?php if ($state): ?>href="coin.php?id=<?= (int)$state['id'] ?>"<?php endif; ?>>
+                                        <img src="<?= e(imageUrl($coin['path'])) ?>" alt="<?= e($name . ' ' . $coin['label']) ?>" loading="lazy">
+                                        <span class="coinLabel"><?= e($coin['label']) ?></span>
+                                        <span class="coinYear"><?= $coin['sub'] !== '' ? e($coin['sub']) : '&nbsp;' ?></span>
+                                    </a>
+                                    <?php if ($state && $owned): ?>
+                                        <button type="button" class="removeButton">Remove</button>
+                                    <?php elseif ($state): ?>
+                                        <button type="button" class="addButton" title="Take a photo of your coin to add it">+ Add</button>
+                                    <?php endif; ?>
                                 </div>
                             <?php endforeach; ?>
                         </div>
@@ -242,8 +122,13 @@ $pageTitle = $category ? $category['name'] . ' Coins' : 'Coins';
                 <?php endforeach; ?>
             <?php endif; ?>
         </main>
+
+        <!-- "+ Add" opens the camera through this input: a coin is added only with a photo -->
+        <input type="file" id="addPhotoInput" accept="image/*" capture="environment" hidden>
     </div>
 
+    <script src="<?= asset('js/photo.js') ?>"></script>
     <script src="<?= asset('js/coins.js') ?>"></script>
+    <script src="<?= asset('js/header.js') ?>"></script>
 </body>
 </html>

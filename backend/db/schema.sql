@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS coins (
     is_commemorative BOOLEAN       NOT NULL DEFAULT FALSE,
     title            VARCHAR(255)  NULL,
     description      TEXT          NULL,
-    image_path       VARCHAR(255)  NULL,              -- my own photo, e.g. uploads/2026/10/abc123.jpg
+    image_path       VARCHAR(255)  NOT NULL,          -- my photo, e.g. uploads/coins/abc123.jpg (required: proof that I own the coin)
     quantity         INT UNSIGNED  NOT NULL DEFAULT 1,
     created_at       TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at       TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -74,7 +74,8 @@ CREATE TABLE IF NOT EXISTS coins (
     CONSTRAINT fk_coins_catalog
         FOREIGN KEY (catalog_id) REFERENCES catalog_coins (id)
         ON UPDATE CASCADE ON DELETE SET NULL,
-    CONSTRAINT chk_coins_quantity CHECK (quantity >= 1)
+    CONSTRAINT chk_coins_quantity CHECK (quantity >= 1),
+    CONSTRAINT chk_coins_photo CHECK (image_path <> '')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
