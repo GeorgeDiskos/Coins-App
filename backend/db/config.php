@@ -1,10 +1,14 @@
 <?php
 
-$host = '127.0.0.1';
-$port = 3308;        // XAMPP MySQL on this computer listens on 3308 (see mysql/bin/my.ini)
-$db   = 'coins_app';
-$user = 'root';
-$pass = '';
+// Connection data comes from backend/config/secrets.php (not in git):
+// the same code runs on the laptop and on the hosting, only secrets.php differs.
+$secrets = require __DIR__ . '/../config/secrets.php';
+
+$host = $secrets['db_host'];
+$port = $secrets['db_port'];
+$db   = $secrets['db_name'];
+$user = $secrets['db_user'];
+$pass = $secrets['db_pass'];
 $charset = 'utf8mb4';
 
 $dsn = "mysql:host={$host};port={$port};dbname={$db};charset={$charset}";

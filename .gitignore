@@ -8,3 +8,6 @@ uploads/*
 # Login sessions (the folder's .htaccess is kept)
 backend/sessions/*
 !backend/sessions/.htaccess
+
+# Database exports for moving to the hosting (contain my account)
+deploy/
