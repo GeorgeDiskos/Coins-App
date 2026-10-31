@@ -350,6 +350,32 @@
     cursor: default;
 }
 
+/* Title of the value and the link to add a new coin to the catalog */
+.catalogHeading{
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.catalogHeading .sectionTitle{
+    margin-bottom: 8px;
+}
+
+.newCoinLink{
+    display: inline-block;
+    padding: 6px 14px;
+    border: 1px dashed #c0392b;
+    border-radius: 16px;
+    color: #c0392b;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.newCoinLink:hover{
+    background-color: #fbeae8;
+}
+
 /* ---------- Phones: smaller bars and cards, three coins per row ---------- */
 @media (max-width: 600px){
     :root{

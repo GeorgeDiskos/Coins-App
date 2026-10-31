@@ -10,31 +10,16 @@ requireLoginPage();
 $categories = CATEGORIES;
 $type = $_GET['type'] ?? '';
 $category = $categories[$type] ?? null;
-$countries = loadCategoryCoins($type);
-$catalogState = $category ? loadCatalogState($type) : [];
+$countries = [];
+$databaseError = false;
 
-/**
- * For every catalog coin of the category: its id and whether it is in my collection.
- * Keyed by the catalog image path. (My own photos are shown on the coin page, coin.php.)
- * Returns an empty list when the database is not available, so the catalog still works
- * (only the "Add" buttons and the owned marks are missing).
- */
-function loadCatalogState($type)
-{
+// The catalog comes from the database, with whether each coin is in my collection
+if ($category) {
     try {
         require __DIR__ . '/backend/db/config.php';
-
-        $query = $pdo->prepare(
-            'SELECT cc.image_path, cc.id, c.id IS NOT NULL AS owned
-             FROM catalog_coins cc
-             LEFT JOIN coins c ON c.catalog_id = cc.id
-             WHERE cc.image_path LIKE ?'
-        );
-        $query->execute([COINS_DIR . '/' . $type . '/%']);
-
-        return $query->fetchAll(PDO::FETCH_UNIQUE);
+        $countries = loadCatalog($pdo, $type);
     } catch (PDOException $e) {
-        return [];
+        $databaseError = true;
     }
 }
 
@@ -83,11 +68,19 @@ $pageTitle = $category ? $category['name'] . ' Coins' : 'Coins';
         <main>
             <?php if (!$category): ?>
                 <h1 class="sectionTitle">Category not found</h1>
-            <?php elseif (empty($countries)): ?>
+            <?php elseif ($databaseError): ?>
                 <h1 class="sectionTitle"><?= e($category['name']) ?> Coins</h1>
-                <p class="emptyMessage">No coins have been added to this category yet.</p>
+                <p class="emptyMessage">The catalog cannot be loaded right now (database not available).</p>
             <?php else: ?>
-                <h1 class="sectionTitle"><?= e($category['name']) ?> Coins</h1>
+                <div class="catalogHeading">
+                    <h1 class="sectionTitle"><?= e($category['name']) ?> Coins</h1>
+                    <!-- New coins that come out (e.g. this year's commemoratives) are added here -->
+                    <a class="newCoinLink" href="catalog-add.php?type=<?= e($type) ?>">+ New coin in the catalog</a>
+                </div>
+
+                <?php if (empty($countries)): ?>
+                    <p class="emptyMessage">No coins have been added to this category yet.</p>
+                <?php endif; ?>
 
                 <?php foreach ($countries as $name => $coins): ?>
                     <section class="countrySection" id="<?= e(countryId($name)) ?>">
@@ -98,24 +91,21 @@ $pageTitle = $category ? $category['name'] . ' Coins' : 'Coins';
 
                         <div class="coinList">
                             <?php foreach ($coins as $coin): ?>
-                                <?php
-                                $state = $catalogState[$coin['path']] ?? null;
-                                $owned = $state && $state['owned'];
-                                ?>
+                                <?php $owned = (bool)$coin['owned']; ?>
                                 <div class="coinItem<?= $coin['highlight'] ? ' regular' : '' ?><?= $owned ? ' owned' : '' ?>"
-                                    <?php if ($state): ?>data-catalog-id="<?= (int)$state['id'] ?>"<?php endif; ?>>
+                                    data-catalog-id="<?= (int)$coin['id'] ?>">
                                     <?php if ($owned): ?>
                                         <span class="ownedBadge" title="In my collection">&#10003;</span>
                                     <?php endif; ?>
                                     <?php // the link to the coin page only works for coins I own (see .coinLink in coins.css) ?>
-                                    <a class="coinLink" <?php if ($state): ?>href="coin.php?id=<?= (int)$state['id'] ?>"<?php endif; ?>>
-                                        <img src="<?= e(imageUrl($coin['path'])) ?>" alt="<?= e($name . ' ' . $coin['label']) ?>" loading="lazy">
+                                    <a class="coinLink" href="coin.php?id=<?= (int)$coin['id'] ?>">
+                                        <img src="<?= e(imageUrl($coin['image_path'])) ?>" alt="<?= e($name . ' ' . $coin['label']) ?>" loading="lazy">
                                         <span class="coinLabel"><?= e($coin['label']) ?></span>
                                         <span class="coinYear"><?= $coin['sub'] !== '' ? e($coin['sub']) : '&nbsp;' ?></span>
                                     </a>
-                                    <?php if ($state && $owned): ?>
+                                    <?php if ($owned): ?>
                                         <button type="button" class="removeButton">Remove</button>
-                                    <?php elseif ($state): ?>
+                                    <?php else: ?>
                                         <button type="button" class="addButton" title="Take a photo of your coin to add it">+ Add</button>
                                     <?php endif; ?>
                                 </div>

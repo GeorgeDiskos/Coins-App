@@ -70,20 +70,28 @@ function findPendingPhoto($token)
     return $matches ? $matches[0] : null;
 }
 
+// Where kept photos go: my photos of my coins, and images of coins added to the catalog
+const PHOTO_FOLDERS = ['coins', 'catalog'];
+
 /**
- * Moves a confirmed pending photo to uploads/coins/.
+ * Moves a confirmed pending photo to uploads/coins/ (my photos) or uploads/catalog/
+ * (images of new catalog coins).
  *
  * @return string path relative to the project root, as stored in the database
  */
-function keepPhoto($pendingPath)
+function keepPhoto($pendingPath, $folder = 'coins')
 {
-    $dir = APP_ROOT . '/' . UPLOADS_DIR . '/coins';
+    if (!in_array($folder, PHOTO_FOLDERS, true)) {
+        throw new InvalidArgumentException('Unknown photo folder: ' . $folder);
+    }
+
+    $dir = APP_ROOT . '/' . UPLOADS_DIR . '/' . $folder;
 
     if (!is_dir($dir)) {
         mkdir($dir, 0755, true);
     }
 
-    $relative = UPLOADS_DIR . '/coins/' . basename($pendingPath);
+    $relative = UPLOADS_DIR . '/' . $folder . '/' . basename($pendingPath);
 
     if (!rename($pendingPath, APP_ROOT . '/' . $relative)) {
         throw new RuntimeException('Could not store the photo');
@@ -94,12 +102,15 @@ function keepPhoto($pendingPath)
 
 /**
  * Deletes a kept photo (path as stored in the database, e.g. "uploads/coins/<token>.jpg").
- * Only files of uploads/coins/ with a token name can be deleted, so a wrong value in the
- * database can never remove anything else (like a catalog image).
+ * Only files of uploads/coins/ or uploads/catalog/ with a token name can be deleted, so a
+ * wrong value in the database can never remove anything else (like the original catalog
+ * images in assets/).
  */
 function deletePhoto($relativePath)
 {
-    if (!preg_match('#^' . UPLOADS_DIR . '/coins/[a-f0-9]{32}\.(jpg|png|webp)$#', $relativePath)) {
+    $folders = implode('|', PHOTO_FOLDERS);
+
+    if (!preg_match('#^' . UPLOADS_DIR . '/(' . $folders . ')/[a-f0-9]{32}\.(jpg|png|webp)$#', $relativePath)) {
         return;
     }
 

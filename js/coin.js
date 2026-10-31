@@ -17,6 +17,7 @@
     const replacePhotoButton = document.getElementById('replacePhotoButton');
     const addPhotoInput = document.getElementById('addPhotoInput');
     const removeButton = document.getElementById('removeButton');
+    const deleteFromCatalogButton = document.getElementById('deleteFromCatalogButton');
 
     // Longest side of the uploaded photo
     const MAX_PHOTO_SIZE = 1280;
@@ -35,6 +36,19 @@
                     body: await photoForm(file)
                 }, [409]);
             });
+        });
+    }
+
+    // Only for coins I added to the catalog myself, e.g. by mistake
+    if (deleteFromCatalogButton) {
+        deleteFromCatalogButton.addEventListener('click', function () {
+            if (!confirm('Delete ' + name + ' from the catalog?\nUse this only for a coin added by mistake.')) {
+                return;
+            }
+
+            run('Deleting...', function () {
+                return send('backend/api/catalog.php?id=' + encodeURIComponent(catalogId), { method: 'DELETE' });
+            }, page.dataset.backLink);
         });
     }
 
@@ -76,15 +90,21 @@
     }
 
     /**
-     * Shows a waiting message, runs the action and reloads the page when it worked.
+     * Shows a waiting message, runs the action and, when it worked, reloads the page
+     * (or opens nextUrl, e.g. when the coin itself was deleted).
      */
-    async function run(message, action) {
+    async function run(message, action, nextUrl) {
         setButtonsDisabled(true);
         showStatus(message, false);
 
         try {
             await action();
-            location.reload();
+
+            if (nextUrl) {
+                location.href = nextUrl;
+            } else {
+                location.reload();
+            }
         } catch (error) {
             setButtonsDisabled(false);
             showStatus(error.message, true);

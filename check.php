@@ -41,7 +41,18 @@ foreach (['uploads', 'backend/sessions'] as $folder) {
     $checks["Folder $folder is writable"] = is_dir($path) && is_writable($path);
 }
 
-$checks['Catalog images uploaded (assets/images/coins)'] = count(loadCategoryCoins('2euro')) > 0;
+// Every image the catalog table points to must exist on the server
+if ($dbOk) {
+    $missing = 0;
+
+    foreach ($pdo->query('SELECT image_path FROM catalog_coins')->fetchAll(PDO::FETCH_COLUMN) as $image) {
+        if (!is_file(__DIR__ . '/' . $image)) {
+            $missing++;
+        }
+    }
+
+    $checks["Catalog images uploaded ($missing missing)"] = $missing === 0;
+}
 
 // Outgoing connection to Gemini (a request without key: any HTTP answer means the server can reach it)
 $curl = curl_init('https://generativelanguage.googleapis.com/v1beta/models');

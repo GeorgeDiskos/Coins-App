@@ -23,7 +23,7 @@ if ($id) {
         require __DIR__ . '/backend/db/config.php';
 
         $query = $pdo->prepare(
-            'SELECT cc.id, cc.nominal_value, cc.year, cc.is_commemorative, cc.image_path,
+            'SELECT cc.id, cc.nominal_value, cc.year, cc.issue_number, cc.is_commemorative, cc.title, cc.image_path,
                     co.name AS country,
                     c.id AS owned_id, c.image_path AS photo, c.description, c.created_at
              FROM catalog_coins cc
@@ -39,10 +39,13 @@ if ($id) {
 }
 
 if ($coin) {
-    $type = basename(dirname($coin['image_path']));
+    $type = categoryOfValue($coin['nominal_value']);
     $category = CATEGORIES[$type];
-    $info = describeCatalogImage($coin['image_path']);
+    $info = describeCatalogCoin($coin);
     $owned = $coin['owned_id'] !== null;
+
+    // Coins added from the app ("New coin in the catalog") have their image in uploads/catalog
+    $addedFromApp = strpos($coin['image_path'], CATALOG_UPLOADS_DIR . '/') === 0;
 
     $title = $coin['country'] . ' · ' . $category['name'] . ' · ' . $info['label'];
 
@@ -97,7 +100,7 @@ if ($coin) {
 
             <!-- data-* tell js/coin.js which coin this page is about -->
             <div class="coinImages" id="coinPage" data-catalog-id="<?= (int)$coin['id'] ?>"
-                data-name="<?= e($coin['country'] . ' ' . $info['label']) ?>">
+                data-name="<?= e($coin['country'] . ' ' . $info['label']) ?>" data-back-link="<?= e($backLink) ?>">
                 <figure class="coinImage">
                     <img src="<?= e(imageUrl($coin['image_path'])) ?>" alt="<?= e($title) ?>">
                     <figcaption>Catalog image</figcaption>
@@ -130,6 +133,11 @@ if ($coin) {
                 <dt>Type</dt>
                 <dd><?= e($kind) ?><?= $info['sub'] && $type === '2euro' && $coin['is_commemorative'] ? ' · ' . e($info['sub']) : '' ?></dd>
 
+                <?php if ($coin['title']): ?>
+                    <dt>Name</dt>
+                    <dd><?= e($coin['title']) ?></dd>
+                <?php endif; ?>
+
                 <?php if ($owned && $coin['description']): ?>
                     <dt>Description</dt>
                     <dd><?= e($coin['description']) ?></dd>
@@ -145,6 +153,11 @@ if ($coin) {
                         <input type="file" id="addPhotoInput" accept="image/*" capture="environment" hidden>
                         + Add to my collection (take a photo)
                     </label>
+
+                    <?php if ($addedFromApp): ?>
+                        <!-- Only coins I added to the catalog myself (e.g. by mistake) can be deleted -->
+                        <button type="button" class="pageButton subtleDanger" id="deleteFromCatalogButton">Delete from the catalog</button>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
         <?php endif; ?>

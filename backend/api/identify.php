@@ -86,7 +86,8 @@ $values = in_array($type, ['1euro', '2euro'], true)
 // All catalog coins of this country and value(s)
 $placeholders = implode(',', array_fill(0, count($values), '?'));
 $query = $pdo->prepare(
-    "SELECT cc.id, cc.nominal_value, cc.year, cc.is_commemorative, cc.image_path,
+    "SELECT cc.id, cc.nominal_value, cc.year, cc.issue_number, cc.is_commemorative, cc.title, cc.image_path,
+            co.name AS country,
             EXISTS (SELECT 1 FROM coins c WHERE c.catalog_id = cc.id) AS owned
      FROM catalog_coins cc
      JOIN countries co ON co.id = cc.country_id
@@ -152,12 +153,12 @@ jsonResponse(['status' => $found ? 'found' : 'choose'] + $result);
 
 
 /**
- * Adds the display data (label, sub, order...) read from the image file name.
+ * Adds the display data (label, sub, order) and the category key of a catalog coin.
  */
 function withDisplayInfo(array $coin)
 {
-    $coin['info'] = describeCatalogImage($coin['image_path']);
-    $coin['type'] = basename(dirname($coin['image_path']));
+    $coin['info'] = describeCatalogCoin($coin);
+    $coin['type'] = categoryOfValue($coin['nominal_value']);
     return $coin;
 }
 
@@ -194,7 +195,7 @@ function candidateForClient(array $coin)
         'image'      => implode('/', array_map('rawurlencode', explode('/', $coin['image_path']))),
         'label'      => $coin['info']['label'] ?? '',
         'sub'        => $coin['info']['sub'] ?? '',
-        'country'    => $coin['info']['country'] ?? '',
+        'country'    => $coin['country'],
         'value'      => CATEGORIES[$coin['type']]['name'],
         'owned'      => (bool)$coin['owned'],
         'confidence' => $coin['confidence'],

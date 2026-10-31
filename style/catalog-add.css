@@ -1,0 +1,227 @@
+/* "New coin in the catalog" page; .coinPage, .pageButton and .pageStatus come from coin.css */
+
+.pageHint{
+    margin: 0 0 24px;
+    color: #666;
+    line-height: 1.5;
+}
+
+/* Image on the left, form on the right (one under the other on phones) */
+.addLayout{
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+.imagePicker{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 16px;
+    border: 2px dashed #c0392b;
+    border-radius: 16px;
+    background-color: white;
+    color: #c0392b;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    box-sizing: border-box;
+}
+
+.imagePicker:hover:not(:disabled){
+    background-color: #fbeae8;
+}
+
+.imagePicker:disabled{
+    cursor: wait;
+}
+
+.imagePicker img{
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.imagePickerText{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.imagePickerText .galleryIcon{
+    transform: scale(1.8);
+}
+
+.catalogForm{
+    display: flex;
+    flex-direction: column;
+    padding: 20px 24px;
+    background-color: white;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.catalogForm .pageStatus{
+    margin: 0 0 16px;
+}
+
+.pageStatus.loading::before{
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 8px;
+    vertical-align: -2px;
+    border: 3px solid #f2c4bf;
+    border-top-color: #c0392b;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin{
+    to{
+        transform: rotate(360deg);
+    }
+}
+
+.pageStatus.success{
+    background-color: #e3f6e7;
+    color: #1e8449;
+}
+
+.pageStatus.warning{
+    background-color: #fdf3e2;
+    color: #8a5a00;
+}
+
+.catalogForm label{
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #555;
+}
+
+.catalogForm .optional{
+    font-weight: 400;
+    color: #999;
+}
+
+.catalogForm select,
+.catalogForm input[type="number"],
+.catalogForm input[type="text"]{
+    margin-bottom: 16px;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background-color: white;
+    font: inherit;
+    /* 16px: smaller text makes phones zoom in when the field is tapped */
+    font-size: 16px;
+}
+
+.catalogForm select:focus,
+.catalogForm input:focus{
+    outline: none;
+    border-color: #c0392b;
+    box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.15);
+}
+
+.catalogForm .checkboxLabel{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.catalogForm .checkboxLabel input{
+    width: 18px;
+    height: 18px;
+    accent-color: #c0392b;
+}
+
+.catalogForm .checkboxLabel.disabled{
+    color: #bbb;
+    cursor: default;
+}
+
+/* Coins already in the catalog for the same value / country / year */
+.similarCoins{
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 10px;
+    background-color: #fdf3e2;
+}
+
+.similarCoins.empty{
+    background-color: #eef3f8;
+}
+
+.similarTitle{
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: #555;
+}
+
+.similarCoins.empty .similarTitle{
+    margin: 0;
+}
+
+.similarList{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 8px;
+}
+
+.similarCoin{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px;
+    border-radius: 8px;
+    background-color: white;
+    color: #c0392b;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.similarCoin img{
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+}
+
+.similarCoin small{
+    color: #888;
+    font-weight: 400;
+}
+
+.saveHint{
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: 13px;
+    color: #999;
+}
+
+@media (max-width: 700px){
+    .addLayout{
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .imagePicker{
+        max-width: 240px;
+        margin: 0 auto;
+    }
+
+    .catalogForm{
+        padding: 16px;
+    }
+}

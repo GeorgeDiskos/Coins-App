@@ -51,7 +51,12 @@ function addCoin(PDO $pdo, array $body)
 
     $pendingPath = receivePhoto($body);
 
-    $query = $pdo->prepare('SELECT * FROM catalog_coins WHERE id = ?');
+    $query = $pdo->prepare(
+        'SELECT cc.*, co.name AS country
+         FROM catalog_coins cc
+         JOIN countries co ON co.id = cc.country_id
+         WHERE cc.id = ?'
+    );
     $query->execute([$catalogId]);
     $catalogCoin = $query->fetch();
 
@@ -83,16 +88,14 @@ function addCoin(PDO $pdo, array $body)
         'image'         => $imagePath,
     ]);
 
-    $info = describeCatalogImage($catalogCoin['image_path']);
-
     jsonResponse([
         'status' => 'added',
         'coin'   => [
             'id'       => (int)$pdo->lastInsertId(),
             'image'    => $imagePath,
-            'category' => basename(dirname($catalogCoin['image_path'])),
-            'country'  => $info['country'] ?? '',
-            'label'    => $info['label'] ?? '',
+            'category' => categoryOfValue($catalogCoin['nominal_value']),
+            'country'  => $catalogCoin['country'],
+            'label'    => describeCatalogCoin($catalogCoin)['label'],
         ],
     ], 201);
 }

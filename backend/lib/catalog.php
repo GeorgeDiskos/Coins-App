@@ -1,162 +1,125 @@
 <?php
 
 /**
- * Coin catalog: the categories and the coin images that exist for each of them.
- * Used by the coins page and by the script that fills the catalog table.
+ * Coin catalog: the categories (values) and the coins that exist, read from the
+ * catalog_coins table. The database is the only source: a coin added to the table
+ * (e.g. a new commemorative, from the "Add coin to catalog" page) shows up everywhere.
  */
 
 // Project root folder, so paths work no matter which file includes this one
 const APP_ROOT = __DIR__ . '/../..';
 
-// Every category keeps its coin images in assets/images/coins/<category key>/
-const COINS_DIR = 'assets/images/coins';
+// Images of the coins added to the catalog from the app (the first 903 are in assets/images/coins)
+const CATALOG_UPLOADS_DIR = 'uploads/catalog';
 
-// "image" is the picture of the category (in assets/images/mainMenu) used on the home page and in the sidebar
-// "parser" is the function that reads the image file names of the category
+// "image" is the picture of the category (in assets/images/mainMenu) used on the home page and in the menus
 // "value" is the face value in euro, as stored in the database
 const CATEGORIES = [
-    '2euro'  => ['name' => '2 Euro',  'value' => 2.00, 'image' => '2euro_common_new.jpg',  'parser' => 'parseTwoEuro'],
-    '1euro'  => ['name' => '1 Euro',  'value' => 1.00, 'image' => '1euro_common_new.jpg',  'parser' => 'parseNationalSide'],
-    '50cent' => ['name' => '50 Cent', 'value' => 0.50, 'image' => '50cent_common_new.jpg', 'parser' => 'parseNationalSide'],
-    '20cent' => ['name' => '20 Cent', 'value' => 0.20, 'image' => '20cent_common_new.jpg', 'parser' => 'parseNationalSide'],
-    '10cent' => ['name' => '10 Cent', 'value' => 0.10, 'image' => '10cent_common_new.png', 'parser' => 'parseNationalSide'],
-    '5cent'  => ['name' => '5 Cent',  'value' => 0.05, 'image' => '5cent_common.jpg',      'parser' => 'parseNationalSide'],
-    '2cent'  => ['name' => '2 Cent',  'value' => 0.02, 'image' => '2cent_common.jpg',      'parser' => 'parseNationalSide'],
-    '1cent'  => ['name' => '1 Cent',  'value' => 0.01, 'image' => '1cent_common.jpg',      'parser' => 'parseNationalSide'],
+    '2euro'  => ['name' => '2 Euro',  'value' => 2.00, 'image' => '2euro_common_new.jpg'],
+    '1euro'  => ['name' => '1 Euro',  'value' => 1.00, 'image' => '1euro_common_new.jpg'],
+    '50cent' => ['name' => '50 Cent', 'value' => 0.50, 'image' => '50cent_common_new.jpg'],
+    '20cent' => ['name' => '20 Cent', 'value' => 0.20, 'image' => '20cent_common_new.jpg'],
+    '10cent' => ['name' => '10 Cent', 'value' => 0.10, 'image' => '10cent_common_new.png'],
+    '5cent'  => ['name' => '5 Cent',  'value' => 0.05, 'image' => '5cent_common.jpg'],
+    '2cent'  => ['name' => '2 Cent',  'value' => 0.02, 'image' => '2cent_common.jpg'],
+    '1cent'  => ['name' => '1 Cent',  'value' => 0.01, 'image' => '1cent_common.jpg'],
 ];
 
-// Each parser turns an image file name into a coin, or null if the name is not recognised.
-// "label"/"sub"/"highlight" are for display, "order" decides the position inside its country,
-// "year"/"issue"/"commemorative" are the data stored in the catalog table.
-
-// 2 euro file names use the German country names
-// e.g. Griechenland2015.2.jpg, GriechenlandReg2002.jpg, BelgienReg.jpg
-function parseTwoEuro($file)
+/**
+ * Category key of a face value in cents (200 => "2euro"), or null.
+ */
+function categoryOfCents($cents)
 {
-    $countryNames = [
-        'Andorra'      => 'Andorra',
-        'Belgien'      => 'Belgium',
-        'Bulgarien'    => 'Bulgaria',
-        'Deutschland'  => 'Germany',
-        'Estland'      => 'Estonia',
-        'Finnland'     => 'Finland',
-        'Frankreich'   => 'France',
-        'Griechenland' => 'Greece',
-        'Irland'       => 'Ireland',
-        'Italien'      => 'Italy',
-        'Kroatien'     => 'Croatia',
-        'Lettland'     => 'Latvia',
-        'Litauen'      => 'Lithuania',
-        'Luxemburg'    => 'Luxembourg',
-        'Malta'        => 'Malta',
-        'Monaco'       => 'Monaco',
-        'Niederlande'  => 'Netherlands',
-        'Oesterreich'  => 'Austria',
-        'Portugal'     => 'Portugal',
-        'SanMarino'    => 'San Marino',
-        'Slowakei'     => 'Slovakia',
-        'Slowenien'    => 'Slovenia',
-        'Spanien'      => 'Spain',
-        'Vatikan'      => 'Vatican City',
-        'Zypern'       => 'Cyprus',
-    ];
-
-    if (!preg_match('/^([A-Za-z]+?)(Reg)?(\d{4})?(?:\.(\d+))?\.jpg$/', $file, $m)) {
-        return null;
+    foreach (CATEGORIES as $type => $category) {
+        if ((int)round($category['value'] * 100) === (int)round($cents)) {
+            return $type;
+        }
     }
 
-    $regular = !empty($m[2]);
-    $year = isset($m[3]) && $m[3] !== '' ? (int)$m[3] : null;
-    $number = isset($m[4]) && $m[4] !== '' ? (int)$m[4] : 0;
-
-    if ($regular) {
-        $label = 'Regular';
-        $sub = $year ? 'since ' . $year : '';
-    } else {
-        $label = (string)$year;
-        $sub = $number ? 'Issue ' . $number : 'Commemorative';
-    }
-
-    // Regular coin first, then commemoratives by year
-    return [
-        'country'   => $countryNames[$m[1]] ?? $m[1],
-        'label'     => $label,
-        'sub'       => $sub,
-        'highlight' => $regular,
-        'order'     => [$regular ? 0 : 1, $year ?? 0, $number],
-        'year'          => $year,
-        'issue'         => $number,
-        'commemorative' => !$regular,
-    ];
+    return null;
 }
 
-// 1 euro, 50 cent ... file names use the English country names and the category key ($type)
-// e.g. Belgium_1euro_2011.jpg, Andorra_50cent.jpg, San_Marino_1euro_2017.jpg, Vatican_City_50cent_SedeVacante.jpg
-function parseNationalSide($file, $type)
+/**
+ * Category key of a face value in euro as stored in the database ("2.00" => "2euro"), or null.
+ */
+function categoryOfValue($value)
 {
-    $pattern = '/^([A-Za-z_]+?)_' . preg_quote($type, '/') . '(?:_(\d{4}|SedeVacante))?\.(jpg|gif|png)$/i';
+    return categoryOfCents((float)$value * 100);
+}
 
-    if (!preg_match($pattern, $file, $m)) {
-        return null;
-    }
+/**
+ * How a catalog coin is shown: "label" (big line), "sub" (small line), "highlight"
+ * (the regular 2 euro coin gets a red border) and "order" (position inside its country).
+ *
+ * @param array $coin row of catalog_coins: nominal_value, year, issue_number, is_commemorative, title
+ */
+function describeCatalogCoin(array $coin)
+{
+    $year = $coin['year'] !== null ? (int)$coin['year'] : null;
+    $issue = (int)$coin['issue_number'];
+    $isTwoEuro = categoryOfValue($coin['nominal_value']) === '2euro';
 
-    $extra = $m[2] ?? '';
-    $sedeVacante = $extra === 'SedeVacante';
-    $year = ctype_digit($extra) ? (int)$extra : null;
-
-    if ($sedeVacante) {
-        $label = 'Sede Vacante';
-        $sub = 'Special issue';
-    } elseif ($year) {
+    if ($coin['is_commemorative']) {
+        // 2 euro commemoratives: by year, several in one year are "Issue 1, 2..."
         $label = (string)$year;
-        $sub = 'National side';
-    } else {
+        $sub = $issue ? 'Issue ' . $issue : 'Commemorative';
+        $group = 1;
+    } elseif (!empty($coin['title'])) {
+        // special national sides, e.g. Vatican "Sede Vacante": after the others
+        $label = $coin['title'];
+        $sub = 'Special issue';
+        $group = 2;
+    } elseif ($isTwoEuro) {
         $label = 'Regular';
+        $sub = $year ? 'since ' . $year : '';
+        $group = 0;
+    } else {
+        // 1 euro ... 1 cent: the national side, with the year of its design when it changed
+        $label = $year ? (string)$year : 'Regular';
         $sub = 'National side';
+        $group = 0;
     }
 
-    // Designs by year, Sede Vacante last
     return [
-        'country'   => str_replace('_', ' ', $m[1]),
         'label'     => $label,
         'sub'       => $sub,
-        'highlight' => false,
-        'order'     => [$sedeVacante ? 1 : 0, $year ?? 0],
-        'year'          => $year,
-        'issue'         => 0,
-        'commemorative' => false,
+        'highlight' => $isTwoEuro && !$coin['is_commemorative'] && empty($coin['title']),
+        'order'     => [$group, $year ?? 0, $issue],
     ];
 }
 
 /**
- * Reads all coin images of a category, grouped by country (A-Z) and sorted inside each country.
+ * All catalog coins of a category, grouped by country (A-Z) and sorted inside each country,
+ * with whether each one is in my collection.
  *
  * @param string $type category key, e.g. "2euro"
- * @return array ['Greece' => [coin, coin...], ...]; each coin also has "path" (relative to APP_ROOT)
+ * @return array ['Greece' => [coin, coin...], ...]; each coin: the table row
+ *               (id, image_path, year...) + "owned" + the display fields of describeCatalogCoin()
  */
-function loadCategoryCoins($type)
+function loadCatalog(PDO $pdo, $type)
 {
     $category = CATEGORIES[$type] ?? null;
-    $folder = COINS_DIR . '/' . $type;
+
+    if (!$category) {
+        return [];
+    }
+
+    $query = $pdo->prepare(
+        'SELECT cc.id, cc.nominal_value, cc.year, cc.issue_number, cc.is_commemorative, cc.title,
+                cc.image_path, co.name AS country, c.id IS NOT NULL AS owned
+         FROM catalog_coins cc
+         JOIN countries co ON co.id = cc.country_id
+         LEFT JOIN coins c ON c.catalog_id = cc.id
+         WHERE cc.nominal_value = ?
+         ORDER BY co.name'
+    );
+    $query->execute([$category['value']]);
+
     $countries = [];
 
-    // the folder name comes only from known category keys, never straight from the URL
-    if (!$category || !is_dir(APP_ROOT . '/' . $folder)) {
-        return $countries;
+    foreach ($query->fetchAll() as $row) {
+        $countries[$row['country']][] = $row + describeCatalogCoin($row);
     }
-
-    foreach (scandir(APP_ROOT . '/' . $folder) as $file) {
-        $coin = $category['parser']($file, $type);
-
-        if (!$coin) {
-            continue;
-        }
-
-        $coin['path'] = $folder . '/' . $file;
-        $countries[$coin['country']][] = $coin;
-    }
-
-    ksort($countries);
 
     foreach ($countries as &$coins) {
         usort($coins, function ($a, $b) {
@@ -166,30 +129,4 @@ function loadCategoryCoins($type)
     unset($coins);
 
     return $countries;
-}
-
-/**
- * Display data (label, sub, country...) of one catalog image path,
- * e.g. "assets/images/coins/2euro/Griechenland2015.1.jpg".
- */
-function describeCatalogImage($path)
-{
-    $type = basename(dirname($path));
-    $category = CATEGORIES[$type] ?? null;
-
-    return $category ? $category['parser'](basename($path), $type) : null;
-}
-
-/**
- * Category key of a face value in cents (200 => "2euro"), or null.
- */
-function categoryOfCents($cents)
-{
-    foreach (CATEGORIES as $type => $category) {
-        if ((int)round($category['value'] * 100) === (int)$cents) {
-            return $type;
-        }
-    }
-
-    return null;
 }

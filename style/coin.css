@@ -180,6 +180,19 @@
     text-align: center;
 }
 
+.pageButton.subtleDanger{
+    margin-left: 10px;
+    border-color: transparent;
+    background-color: transparent;
+    color: #999;
+}
+
+.pageButton.subtleDanger:hover{
+    border-color: #c0392b;
+    background-color: transparent;
+    color: #c0392b;
+}
+
 /* ---------- Phones: catalog image and my photo side by side, to compare them ---------- */
 @media (max-width: 600px){
     .coinTitle{

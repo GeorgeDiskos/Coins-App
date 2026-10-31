@@ -21,6 +21,9 @@ try {
 
     $rows = $pdo->query(
         'SELECT c.id, c.catalog_id, c.quantity, c.nominal_value,
+                COALESCE(cc.year, c.year) AS year, COALESCE(cc.issue_number, 0) AS issue_number,
+                COALESCE(cc.is_commemorative, c.is_commemorative) AS is_commemorative,
+                COALESCE(cc.title, c.title) AS title,
                 cc.image_path AS catalog_image, co.name AS country
          FROM coins c
          JOIN countries co ON co.id = c.country_id
@@ -29,13 +32,7 @@ try {
     )->fetchAll();
 
     foreach ($rows as $row) {
-        $info = $row['catalog_image'] ? describeCatalogImage($row['catalog_image']) : null;
-        $type = $row['catalog_image'] ? basename(dirname($row['catalog_image'])) : categoryOfCents($row['nominal_value'] * 100);
-
-        $row['label'] = $info['label'] ?? '';
-        $row['sub'] = $info['sub'] ?? '';
-        $row['order'] = $info['order'] ?? [];
-        $groups[$type][] = $row;
+        $groups[categoryOfValue($row['nominal_value'])][] = $row + describeCatalogCoin($row);
     }
 
     // Inside a value: by country, then the same order as the catalog page
